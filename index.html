@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Husos Horarios Globales | CDMX Base</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter para un diseño ejecutivo y minimalista -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#0A0E17',
+                        slatepanel: '#111827',
+                        royal: {
+                            400: '#60A5FA',
+                            500: '#3B82F6',
+                            600: '#2563EB', // Azul Rey principal
+                            700: '#1D4ED8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados para el deslizador (slider) y scrollbar */
+        body {
+            background-color: #070B14;
+            color: #F8FAFC;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        
+        /* Custom Range Slider */
+        input[type=range].time-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+            width: 100%;
+        }
+        input[type=range].time-slider::-webkit-slider-runnable-track {
+            background: #1E293B;
+            height: 8px;
+            border-radius: 9999px;
+            border: 1px solid #334155;
+        }
+        input[type=range].time-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -8px;
+            background-color: #2563EB;
+            border: 2px solid #FFFFFF;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            box-shadow: 0 0 12px rgba(37, 99, 235, 0.8);
+            transition: transform 0.15s ease;
+        }
+        input[type=range].time-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Scrollbar minimalista */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B1120;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2563EB;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-royal-600 selection:text-white">
+
+    <!-- Notificación Toast (en lugar de alert) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 border border-royal-500/60 text-white px-5 py-3 rounded-xl shadow-2xl shadow-royal-900/40 flex items-center gap-3">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-royal-400"></i>
+            <span id="toast-message" class="text-sm font-medium">Resumen copiado al portapapeles</span>
+        </div>
+    </div>
+
+    <!-- Header / Barra Superior -->
+    <header class="border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-royal-600 flex items-center justify-center shadow-lg shadow-royal-600/30">
+                    <i data-lucide="globe" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-white">GlobalTime <span class="text-royal-400 font-light">Executive</span></h1>
+                    <p class="text-xs text-slate-400">Gestión de husos horarios y coordinación de equipos TI</p>
+                </div>
+            </div>
+
+            <!-- Controles globales -->
+            <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-end">
+                <!-- Toggle 12h / 24h -->
+                <div class="flex items-center bg-slate-900 border border-slate-800 rounded-xl p-1">
+                    <button id="btn-12h" onclick="setFormat(true)" class="px-3 py-1.5 text-xs font-medium rounded-lg transition-all text-slate-400 hover:text-white">
+                        12H
+                    </button>
+                    <button id="btn-24h" onclick="setFormat(false)" class="px-3 py-1.5 text-xs font-medium rounded-lg transition-all bg-royal-600 text-white shadow-sm">
+                        24H
+                    </button>
+                </div>
+
+                <!-- Botón Copiar Resumen -->
+                <button onclick="copySummary()" class="flex items-center gap-2 bg-royal-600 hover:bg-royal-500 text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-xl transition-all shadow-lg shadow-royal-600/20 active:scale-95">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span>Copiar Resumen</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1 w-full">
+
+        <!-- 1. Sección Superior: Reloj Base CDMX + Buscador/Agregador de Ciudades -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Reloj Principal CDMX -->
+            <div class="lg:col-span-7 bg-gradient-to-br from-slate-900 via-slate-900 to-royal-950/50 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -right-12 -top-12 w-48 h-48 bg-royal-600/10 rounded-full blur-3xl pointer-events-none"></div>
+                
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="relative flex h-2.5 w-2.5">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-royal-400 opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-royal-500"></span>
+                        </span>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-royal-400">Zona Horaria Base</span>
+                    </div>
+                    <span id="base-status-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                        Cargando...
+                    </span>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight flex items-center gap-2">
+                            Ciudad de México <span class="text-base font-normal text-slate-400">(CDMX)</span>
+                        </h2>
+                        <p id="base-date" class="text-sm text-slate-400 mt-1 capitalize">Cargando fecha...</p>
+                        <p class="text-xs text-slate-500 mt-0.5 font-mono">America/Mexico_City • CST (UTC-6)</p>
+                    </div>
+                    <div class="text-left sm:text-right">
+                        <div id="base-clock" class="text-4xl sm:text-5xl font-bold text-white tracking-tight font-mono">
+                            --:--:--
+                        </div>
+                        <p id="mode-indicator" class="text-xs text-royal-400 mt-1 font-medium">
+                            Tiempo real sincronizado
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel para Agregar Ciudades -->
+            <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+                <div>
+                    <h3 class="text-sm font-semibold text-white flex items-center gap-2 mb-1">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-royal-400"></i>
+                        Agregar Zona Horaria
+                    </h3>
+                    <p class="text-xs text-slate-400 mb-4">Busca cualquier ciudad global o zona IANA para añadirla al panel y al planificador.</p>
+                    
+                    <div class="space-y-3">
+                        <div class="relative">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <select id="city-select" class="w-full bg-slate-950 border border-slate-700 text-slate-200 text-sm rounded-xl pl-10 pr-4 py-2.5 focus:outline-none focus:border-royal-500 focus:ring-1 focus:ring-royal-500 transition-all">
+                                <option value="">Selecciona una ciudad global...</option>
+                            </select>
+                        </div>
+                        <button onclick="addSelectedCity()" class="w-full bg-slate-800 hover:bg-royal-600 text-white text-sm font-medium py-2.5 rounded-xl border border-slate-700 hover:border-royal-500 transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            Añadir al Dashboard
+                        </button>
+                    </div>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+                    <span>Ciudades activas: <strong id="city-count" class="text-white">0</strong></span>
+                    <button onclick="resetDefaultCities()" class="text-royal-400 hover:text-royal-300 transition-colors">Restaurar predeterminadas</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Sección Planificador de Reuniones (Meeting Planner Slider) -->
+        <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+                <div>
+                    <h3 class="text-base font-semibold text-white flex items-center gap-2">
+                        <i data-lucide="calendar-clock" class="w-5 h-5 text-royal-400"></i>
+                        Planificador de Reuniones & Coincidencias (Overlap)
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-1">
+                        Desliza para simular una hora en CDMX y detectar fácilmente horarios laborales coincidentes (<span class="text-emerald-400 font-medium">9:00 AM - 6:00 PM</span>).
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btn-live-mode" onclick="resetToLive()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all flex items-center gap-1.5">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        Volver a tiempo real
+                    </button>
+                </div>
+            </div>
+
+            <!-- Control Deslizante (Slider) -->
+            <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-4 mb-5">
+                <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+                    <span>Hora seleccionada en CDMX:</span>
+                    <span id="slider-cdmx-label" class="text-sm font-bold text-royal-400 font-mono">--:--</span>
+                </div>
+                <input type="range" id="time-slider" min="0" max="95" step="1" class="time-slider" oninput="handleSliderChange(this.value)">
+                <div class="flex justify-between text-[10px] text-slate-500 mt-2 font-mono">
+                    <span>00:00</span>
+                    <span>06:00</span>
+                    <span>12:00</span>
+                    <span>18:00</span>
+                    <span>23:45</span>
+                </div>
+            </div>
+
+            <!-- Línea de tiempo visual de coincidencia -->
+            <div id="overlap-summary" class="mb-4 text-xs flex flex-wrap items-center gap-2">
+                <!-- Se genera dinámicamente -->
+            </div>
+
+            <div class="overflow-x-auto pb-2">
+                <div id="timeline-container" class="min-w-[680px] space-y-2.5">
+                    <!-- Filas de la línea de tiempo generadas con JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Grid de Tarjetas de Relojes Mundiales -->
+        <section>
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-semibold text-white flex items-center gap-2">
+                    <i data-lucide="layout-grid" class="w-4 h-4 text-royal-400"></i>
+                    Relojes Mundiales
+                </h3>
+                <div class="flex items-center gap-3 text-[11px] text-slate-400">
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Laboral</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Fuera de horario</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-500"></span> Noche</span>
+                </div>
+            </div>
+
+            <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <!-- Tarjetas generadas dinámicamente -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/60 py-4 text-center text-xs text-slate-500">
+        GlobalTime Executive • Diseñado para gestión internacional de equipos TI y negocios • Base: Ciudad de México (America/Mexico_City)
+    </footer>
+
+    <script>
+        // Base de datos de ciudades globales de negocios y TI con sus zonas IANA
+        const ALL_CITIES = [
+            { id: 'nyc', city: 'Nueva York', country: 'EE. UU.', tz: 'America/New_York', tag: 'Finanzas / TI' },
+            { id: 'lon', city: 'Londres', country: 'Reino Unido', tz: 'Europe/London', tag: 'EMEA Hub' },
+            { id: 'mad', city: 'Madrid', country: 'España', tz: 'Europe/Madrid', tag: 'Europa' },
+            { id: 'tok', city: 'Tokio', country: 'Japón', tz: 'Asia/Tokyo', tag: 'APAC Tech' },
+            { id: 'sao', city: 'São Paulo', country: 'Brasil', tz: 'America/Sao_Paulo', tag: 'LATAM Hub' },
+            { id: 'lax', city: 'Los Ángeles', country: 'EE. UU.', tz: 'America/Los_Angeles', tag: 'Costa Oeste' },
+            { id: 'bue', city: 'Buenos Aires', country: 'Argentina', tz: 'America/Argentina/Buenos_Aires', tag: 'Cono Sur' },
+            { id: 'syd', city: 'Sídney', country: 'Australia', tz: 'Australia/Sydney', tag: 'Oceanía' },
+            { id: 'blr', city: 'Bangalore', country: 'India', tz: 'Asia/Kolkata', tag: 'IT Delivery' },
+            { id: 'ber', city: 'Berlín', country: 'Alemania', tz: 'Europe/Berlin', tag: 'Ingeniería' },
+            { id: 'bog', city: 'Bogotá', country: 'Colombia', tz: 'America/Bogota', tag: 'LATAM' },
+            { id: 'scl', city: 'Santiago', country: 'Chile', tz: 'America/Santiago', tag: 'LATAM' },
+            { id: 'tor', city: 'Toronto', country: 'Canadá', tz: 'America/Toronto', tag: 'Norteamérica' },
+            { id: 'par', city: 'París', country: 'Francia', tz: 'Europe/Paris', tag: 'Europa' },
+            { id: 'sin', city: 'Singapur', country: 'Singapur', tz: 'Asia/Singapore', tag: 'APAC Hub' },
+            { id: 'dub', city: 'Dubái', country: 'EAU', tz: 'Asia/Dubai', tag: 'Medio Oriente' }
+        ];
+
+        const DEFAULT_IDS = ['nyc', 'lon', 'mad', 'tok', 'sao', 'lax', 'bue', 'syd', 'blr', 'ber'];
+        const BASE_TZ = 'America/Mexico_City';
+
+        // Estado de la aplicación
+        let activeCityIds = [...DEFAULT_IDS];
+        let use12Hour = false;
+        let isLiveMode = true;
+        let simulatedMinutesFromMidnight = 0; // Para el slider (0 a 1439)
+
+        // Inicialización
+        window.addEventListener('DOMContentLoaded', () => {
+            populateCitySelect();
+            syncSliderToCurrentCDMX();
+            updateDashboard();
+            // Actualizar cada segundo si está en modo tiempo real
+            setInterval(() => {
+                if (isLiveMode) {
+                    syncSliderToCurrentCDMX();
+                    updateDashboard();
+                }
+            }, 1000);
+        });
+
+        // Llenar el selector desplegable de zonas IANA
+        function populateCitySelect() {
+            const select = document.getElementById('city-select');
+            select.innerHTML = '<option value="">Selecciona una ciudad global...</option>';
+            ALL_CITIES.forEach(item => {
+                if (!activeCityIds.includes(item.id)) {
+                    const option = document.createElement('option');
+                    option.value = item.id;
+                    option.textContent = `${item.city}, ${item.country} (${item.tz})`;
+                    select.appendChild(option);
+                }
+            });
+            document.getElementById('city-count').textContent = activeCityIds.length;
+        }
+
+        function addSelectedCity() {
+            const select = document.getElementById('city-select');
+            const id = select.value;
+            if (!id) return;
+            if (!activeCityIds.includes(id)) {
+                activeCityIds.push(id);
+                populateCitySelect();
+                updateDashboard();
+                showToast('Ciudad agregada al dashboard');
+            }
+        }
+
+        function removeCity(id) {
+            activeCityIds = activeCityIds.filter(c => c !== id);
+            populateCitySelect();
+            updateDashboard();
+        }
+
+        function resetDefaultCities() {
+            activeCityIds = [...DEFAULT_IDS];
+            populateCitySelect();
+            updateDashboard();
+            showToast('Lista de ciudades restaurada');
+        }
+
+        function setFormat(is12) {
+            use12Hour = is12;
+            const btn12 = document.getElementById('btn-12h');
+            const btn24 = document.getElementById('btn-24h');
+            if (is12) {
+                btn12.className = 'px-3 py-1.5 text-xs font-medium rounded-lg transition-all bg-royal-600 text-white shadow-sm';
+                btn24.className = 'px-3 py-1.5 text-xs font-medium rounded-lg transition-all text-slate-400 hover:text-white';
+            } else {
+                btn24.className = 'px-3 py-1.5 text-xs font-medium rounded-lg transition-all bg-royal-600 text-white shadow-sm';
+                btn12.className = 'px-3 py-1.5 text-xs font-medium rounded-lg transition-all text-slate-400 hover:text-white';
+            }
+            updateDashboard();
+        }
+
+        // Obtener un objeto Date ajustado a la hora base actual o simulada en CDMX
+        function getReferenceDate() {
+            const now = new Date();
+            if (isLiveMode) return now;
+
+            // Construir fecha simulada manteniendo el día actual en CDMX
+            const parts = new Intl.DateTimeFormat('en-CA', {
+                timeZone: BASE_TZ,
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).formatToParts(now);
+
+            const y = parts.find(p => p.type === 'year').value;
+            const m = parts.find(p => p.type === 'month').value;
+            const d = parts.find(p => p.type === 'day').value;
+
+            const hh = String(Math.floor(simulatedMinutesFromMidnight / 60)).padStart(2, '0');
+            const mm = String(simulatedMinutesFromMidnight % 60).padStart(2, '0');
+
+            // Crear ISO string con offset de CDMX (CST -06:00)
+            return new Date(`${y}-${m}-${d}T${hh}:${mm}:00-06:00`);
+        }
+
+        function syncSliderToCurrentCDMX() {
+            const now = new Date();
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: BASE_TZ,
+                hour: 'numeric',
+                minute: 'numeric',
+                hour12: false
+            }).formatToParts(now);
+            let h = parseInt(parts.find(p => p.type === 'hour').value, 10);
+            if (h === 24) h = 0;
+            const min = parseInt(parts.find(p => p.type === 'minute').value, 10);
+            const totalMin = h * 60 + min;
+            simulatedMinutesFromMidnight = totalMin;
+            const sliderStep = Math.floor(totalMin / 15);
+            document.getElementById('time-slider').value = sliderStep;
+        }
+
+        function handleSliderChange(step) {
+            isLiveMode = false;
+            simulatedMinutesFromMidnight = parseInt(step, 10) * 15;
+            updateDashboard();
+        }
+
+        function resetToLive() {
+            isLiveMode = true;
+            syncSliderToCurrentCDMX();
+            updateDashboard();
+            showToast('Sincronizado con la hora actual');
+        }
+
+        // Helpers de formato y diferencia horaria
+        function getTimeInfo(date, tz) {
+            const timeStr = new Intl.DateTimeFormat('es-MX', {
+                timeZone: tz,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: isLiveMode ? '2-digit' : undefined,
+                hour12: use12Hour
+            }).format(date);
+
+            const dateStr = new Intl.DateTimeFormat('es-MX', {
+                timeZone: tz,
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short'
+            }).format(date);
+
+            const hour24Parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: tz,
+                hour: 'numeric',
+                minute: 'numeric',
+                hour12: false
+            }).formatToParts(date);
+
+            let hour24 = parseInt(hour24Parts.find(p => p.type === 'hour').value, 10);
+            if (hour24 === 24) hour24 = 0;
+            const minute = parseInt(hour24Parts.find(p => p.type === 'minute').value, 10);
+
+            // Diferencia horaria exacta en horas respecto a CDMX
+            const tzDate = new Date(date.toLocaleString('en-US', { timeZone: tz }));
+            const baseDate = new Date(date.toLocaleString('en-US', { timeZone: BASE_TZ }));
+            const diffHours = Math.round(((tzDate - baseDate) / (1000 * 60 * 60)) * 2) / 2; // Soporta medias horas (ej. India)
+
+            let diffLabel = 'Misma hora';
+            if (diffHours > 0) diffLabel = `+${diffHours}h vs CDMX`;
+            if (diffHours < 0) diffLabel = `${diffHours}h vs CDMX`;
+
+            // Estado laboral / día / noche
+            let status = { label: 'Noche', color: 'text-slate-400', bg: 'bg-slate-800/80 border-slate-700', dot: 'bg-slate-500', icon: 'moon', isWork: false };
+            if (hour24 >= 9 && hour24 < 18) {
+                status = { label: 'Horario laboral', color: 'text-emerald-400', bg: 'bg-emerald-500/10 border-emerald-500/30', dot: 'bg-emerald-500', icon: 'sun', isWork: true };
+            } else if ((hour24 >= 7 && hour24 < 9) || (hour24 >= 18 && hour24 < 21)) {
+                status = { label: 'Fuera de horario', color: 'text-amber-400', bg: 'bg-amber-500/10 border-amber-500/30', dot: 'bg-amber-500', icon: hour24 < 19 ? 'sunrise' : 'sunset', isWork: false };
+            }
+
+            return { timeStr, dateStr, hour24, minute, diffHours, diffLabel, status };
+        }
+
+        function updateDashboard() {
+            const refDate = getReferenceDate();
+
+            // 1. Actualizar reloj principal CDMX
+            const baseInfo = getTimeInfo(refDate, BASE_TZ);
+            document.getElementById('base-clock').textContent = baseInfo.timeStr;
+            document.getElementById('base-date').textContent = new Intl.DateTimeFormat('es-MX', {
+                timeZone: BASE_TZ,
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            }).format(refDate);
+
+            const baseBadge = document.getElementById('base-status-badge');
+            baseBadge.textContent = baseInfo.status.label;
+            baseBadge.className = `text-xs font-medium px-2.5 py-1 rounded-full border ${baseInfo.status.bg} ${baseInfo.status.color}`;
+
+            document.getElementById('mode-indicator').textContent = isLiveMode ? '● Tiempo real sincronizado' : '● Modo simulación (Planificador)';
+            document.getElementById('slider-cdmx-label').textContent = new Intl.DateTimeFormat('es-MX', {
+                timeZone: BASE_TZ,
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: use12Hour
+            }).format(refDate);
+
+            // 2. Renderizar tarjetas de relojes mundiales
+            const cardsGrid = document.getElementById('cards-grid');
+            cardsGrid.innerHTML = '';
+
+            let workOverlapCount = 0;
+
+            activeCityIds.forEach(id => {
+                const cityObj = ALL_CITIES.find(c => c.id === id);
+                if (!cityObj) return;
+                const info = getTimeInfo(refDate, cityObj.tz);
+                if (info.status.isWork) workOverlapCount++;
+
+                const card = document.createElement('div');
+                card.className = 'group bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800 hover:border-royal-500/50 rounded-2xl p-5 transition-all duration-200 flex flex-col justify-between relative';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h4 class="font-semibold text-white text-base leading-tight">${cityObj.city}</h4>
+                            </div>
+                            <p class="text-xs text-slate-400">${cityObj.country} • <span class="text-slate-500">${cityObj.tag}</span></p>
+                        </div>
+                        <button onclick="removeCity('${cityObj.id}')" title="Quitar ciudad" class="text-slate-600 hover:text-rose-400 p-1 rounded-lg transition-colors">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div class="my-2">
+                        <div class="text-2xl sm:text-3xl font-bold text-white font-mono tracking-tight">${info.timeStr}</div>
+                        <div class="flex items-center justify-between mt-1">
+                            <span class="text-xs text-slate-400 capitalize">${info.dateStr}</span>
+                            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-royal-500/10 text-royal-400 border border-royal-500/20">${info.diffLabel}</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full border ${info.status.bg} ${info.status.color}">
+                            <i data-lucide="${info.status.icon}" class="w-3.5 h-3.5"></i>
+                            ${info.status.label}
+                        </span>
+                        <span class="text-[10px] font-mono text-slate-600">${cityObj.tz.split('/')[1] || cityObj.tz}</span>
+                    </div>
+                `;
+                cardsGrid.appendChild(card);
+            });
+
+            // 3. Renderizar línea de tiempo visual (Planificador)
+            renderTimeline(refDate, workOverlapCount);
+
+            // Re-inicializar iconos Lucide
+            lucide.createIcons();
+        }
+
+        function renderTimeline(refDate, workOverlapCount) {
+            const summaryEl = document.getElementById('overlap-summary');
+            const total = activeCityIds.length;
+            summaryEl.innerHTML = `
+                <span class="text-slate-400">En la hora seleccionada:</span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">
+                    ${workOverlapCount} de ${total} ciudades en horario laboral
+                </span>
+            `;
+
+            const container = document.getElementById('timeline-container');
+            container.innerHTML = '';
+
+            // Fila CDMX (Base) + Ciudades activas
+            const listToRender = [
+                { city: 'Ciudad de México', tz: BASE_TZ, isBase: true },
+                ...activeCityIds.map(id => ALL_CITIES.find(c => c.id === id)).filter(Boolean)
+            ];
+
+            listToRender.forEach(item => {
+                const info = getTimeInfo(refDate, item.tz);
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-3';
+
+                // Crear los 24 bloques horarios centrados en el día de CDMX
+                let blocksHtml = '';
+                for (let h = 0; h < 24; h++) {
+                    // Calcular qué hora local corresponde a la hora `h` en CDMX
+                    let localH = (h + info.diffHours) % 24;
+                    if (localH < 0) localH += 24;
+                    const displayH = Math.floor(localH);
+
+                    let blockColor = 'bg-slate-800/60 text-slate-600'; // Noche
+                    if (displayH >= 9 && displayH < 18) {
+                        blockColor = 'bg-emerald-600/35 text-emerald-300 border border-emerald-500/30'; // Laboral
+                    } else if ((displayH >= 7 && displayH < 9) || (displayH >= 18 && displayH < 21)) {
+                        blockColor = 'bg-amber-600/25 text-amber-300/80'; // Transición
+                    }
+
+                    // Resaltar la hora actualmente seleccionada en CDMX
+                    const baseHourNow = getTimeInfo(refDate, BASE_TZ).hour24;
+                    const isSelected = h === baseHourNow;
+                    const highlightClass = isSelected ? 'ring-2 ring-white z-10 scale-105 font-bold' : '';
+
+                    blocksHtml += `
+                        <div class="flex-1 h-7 rounded flex items-center justify-center text-[10px] font-mono transition-all ${blockColor} ${highlightClass}">
+                            ${displayH}
+                        </div>
+                    `;
+                }
+
+                row.innerHTML = `
+                    <div class="w-36 shrink-0 flex items-center justify-between pr-2">
+                        <span class="text-xs font-medium truncate ${item.isBase ? 'text-royal-400 font-semibold' : 'text-slate-300'}">
+                            ${item.city}
+                        </span>
+                        <span class="text-[11px] font-mono text-slate-400">${info.timeStr.slice(0, 5)}</span>
+                    </div>
+                    <div class="flex-1 flex gap-0.5 items-center">
+                        ${blocksHtml}
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        // Copiar resumen rápido para WhatsApp o correo
+        function copySummary() {
+            const refDate = getReferenceDate();
+            const baseInfo = getTimeInfo(refDate, BASE_TZ);
+            let text = `📅 Resumen de Horarios Coordinados (${isLiveMode ? 'Actual' : 'Propuesta'})\n`;
+            text += `──────────────────────\n`;
+            text += `🇲🇽 Ciudad de México (Base): ${baseInfo.timeStr} (${baseInfo.dateStr})\n`;
+
+            activeCityIds.forEach(id => {
+                const c = ALL_CITIES.find(item => item.id === id);
+                if (!c) return;
+                const info = getTimeInfo(refDate, c.tz);
+                const statusIcon = info.status.isWork ? '🟢' : (info.status.label === 'Noche' ? '🌙' : '🟡');
+                text += `${statusIcon} ${c.city}: ${info.timeStr} (${info.diffLabel})\n`;
+            });
+
+            // Fallback compatible con iFrame
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+
+            showToast('Resumen copiado listo para WhatsApp o correo');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
