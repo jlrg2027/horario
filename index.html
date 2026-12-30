@@ -109,7 +109,7 @@
                 </div>
                 <div>
                     <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-white">GlobalTime <span class="text-royal-400 font-light">Executive</span></h1>
-                    <p class="text-xs text-slate-400">Gestión de Usos horarios y coordinación en mis Proyectos </p>
+                    <p class="text-xs text-slate-400">Gestión de Usos horarios y coordinación en mis Proyectos</p>
                 </div>
             </div>
 
@@ -162,13 +162,18 @@
                             Ciudad de México <span class="text-base font-normal text-slate-400">(CDMX)</span>
                         </h2>
                         <p id="base-date" class="text-sm text-slate-400 mt-1 capitalize">Cargando fecha...</p>
-                        <p class="text-xs text-slate-500 mt-0.5 font-mono">America/Mexico_City • CST (UTC-6)</p>
+                        <p id="base-tz-detail" class="text-xs text-slate-500 mt-0.5 font-mono">America/Mexico_City • CST (UTC-6)</p>
                     </div>
                     <div class="text-left sm:text-right">
-                        <div id="base-clock" class="text-4xl sm:text-5xl font-bold text-white tracking-tight font-mono">
-                            --:--:--
+                        <div class="flex items-baseline justify-start sm:justify-end gap-2.5">
+                            <div id="base-clock" class="text-4xl sm:text-5xl font-bold text-white tracking-tight font-mono">
+                                --:--:--
+                            </div>
+                            <span id="base-tz-abbr" class="text-base sm:text-xl font-bold text-royal-300 font-mono bg-royal-500/15 border border-royal-500/40 px-2.5 py-1 rounded-lg shadow-sm">
+                                CST
+                            </span>
                         </div>
-                        <p id="mode-indicator" class="text-xs text-royal-400 mt-1 font-medium">
+                        <p id="mode-indicator" class="text-xs text-royal-400 mt-1.5 font-medium">
                             Tiempo real sincronizado
                         </p>
                     </div>
@@ -228,7 +233,7 @@
             <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-4 mb-5">
                 <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
                     <span>Hora seleccionada en CDMX:</span>
-                    <span id="slider-cdmx-label" class="text-sm font-bold text-royal-400 font-mono">--:--</span>
+                    <span id="slider-cdmx-label" class="text-sm font-bold text-royal-400 font-mono">--:-- CST</span>
                 </div>
                 <input type="range" id="time-slider" min="0" max="95" step="1" class="time-slider" oninput="handleSliderChange(this.value)">
                 <div class="flex justify-between text-[10px] text-slate-500 mt-2 font-mono">
@@ -246,7 +251,7 @@
             </div>
 
             <div class="overflow-x-auto pb-2">
-                <div id="timeline-container" class="min-w-[680px] space-y-2.5">
+                <div id="timeline-container" class="min-w-[720px] space-y-2.5">
                     <!-- Filas de la línea de tiempo generadas con JS -->
                 </div>
             </div>
@@ -275,7 +280,7 @@
 
     <!-- Footer -->
     <footer class="border-t border-slate-800/60 py-4 text-center text-xs text-slate-500">
-        GlobalTime Executive • Diseñado por José Luis Rodríguez  para gestión Internacionales de equipos TI y negocios • Base: Ciudad de México (America/Mexico_City)
+        GlobalTime Executive • Diseñado por José Luis Rodríguez para gestión Internacional de equipos TI y negocios • Base: Ciudad de México (America/Mexico_City)
     </footer>
 
     <script>
@@ -301,6 +306,27 @@
 
         const DEFAULT_IDS = ['nyc', 'lon', 'mad', 'tok', 'sao', 'lax', 'bue', 'syd', 'blr', 'ber'];
         const BASE_TZ = 'America/Mexico_City';
+
+        // Mapa de abreviaturas de zona horaria (estándar y horario de verano) y su offset estándar en minutos
+        const TZ_ABBR_MAP = {
+            'America/Mexico_City': { std: 'CST', stdOffset: -360 },
+            'America/New_York': { std: 'EST', dst: 'EDT', stdOffset: -300 },
+            'Europe/London': { std: 'GMT', dst: 'BST', stdOffset: 0 },
+            'Europe/Madrid': { std: 'CET', dst: 'CEST', stdOffset: 60 },
+            'Europe/Berlin': { std: 'CET', dst: 'CEST', stdOffset: 60 },
+            'Europe/Paris': { std: 'CET', dst: 'CEST', stdOffset: 60 },
+            'Asia/Tokyo': { std: 'JST', stdOffset: 540 },
+            'America/Sao_Paulo': { std: 'BRT', stdOffset: -180 },
+            'America/Los_Angeles': { std: 'PST', dst: 'PDT', stdOffset: -480 },
+            'America/Argentina/Buenos_Aires': { std: 'ART', stdOffset: -180 },
+            'Australia/Sydney': { std: 'AEST', dst: 'AEDT', stdOffset: 600 },
+            'Asia/Kolkata': { std: 'IST', stdOffset: 330 },
+            'America/Bogota': { std: 'COT', stdOffset: -300 },
+            'America/Santiago': { std: 'CLT', dst: 'CLST', stdOffset: -240 },
+            'America/Toronto': { std: 'EST', dst: 'EDT', stdOffset: -300 },
+            'Asia/Singapore': { std: 'SGT', stdOffset: 480 },
+            'Asia/Dubai': { std: 'GST', stdOffset: 240 }
+        };
 
         // Estado de la aplicación
         let activeCityIds = [...DEFAULT_IDS];
@@ -430,6 +456,66 @@
             showToast('Sincronizado con la hora actual');
         }
 
+        // Calcular offset UTC en minutos de una zona horaria para una fecha dada
+        function getTimezoneOffsetMinutes(date, tz) {
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: tz,
+                year: 'numeric', month: '2-digit', day: '2-digit',
+                hour: '2-digit', minute: '2-digit', second: '2-digit',
+                hour12: false
+            }).formatToParts(date);
+            const map = {};
+            parts.forEach(p => { map[p.type] = p.value; });
+            let hour = parseInt(map.hour, 10);
+            if (hour === 24) hour = 0;
+            const asUTC = Date.UTC(
+                parseInt(map.year, 10),
+                parseInt(map.month, 10) - 1,
+                parseInt(map.day, 10),
+                hour,
+                parseInt(map.minute, 10),
+                parseInt(map.second, 10)
+            );
+            return Math.round((asUTC - date.getTime()) / (1000 * 60));
+        }
+
+        // Obtener abreviatura de zona horaria (ej. CST, EST, EDT, CET, CEST, JST, etc.)
+        function getTimezoneAbbr(date, tz) {
+            const offsetMin = getTimezoneOffsetMinutes(date, tz);
+            const entry = TZ_ABBR_MAP[tz];
+
+            if (entry) {
+                if (entry.dst && offsetMin > entry.stdOffset) {
+                    return entry.dst;
+                }
+                return entry.std;
+            }
+
+            // Fallback usando Intl si se agrega una zona no mapeada
+            try {
+                const parts = new Intl.DateTimeFormat('en-US', {
+                    timeZone: tz,
+                    timeZoneName: 'short'
+                }).formatToParts(date);
+                const tzPart = parts.find(p => p.type === 'timeZoneName');
+                if (tzPart && tzPart.value) return tzPart.value;
+            } catch (e) {}
+
+            const sign = offsetMin >= 0 ? '+' : '-';
+            const abs = Math.abs(offsetMin);
+            const h = Math.floor(abs / 60);
+            const m = abs % 60;
+            return `UTC${sign}${h}${m ? ':' + String(m).padStart(2, '0') : ''}`;
+        }
+
+        function formatUtcOffset(offsetMin) {
+            const sign = offsetMin >= 0 ? '+' : '-';
+            const abs = Math.abs(offsetMin);
+            const h = Math.floor(abs / 60);
+            const m = abs % 60;
+            return `UTC${sign}${h}${m ? ':' + String(m).padStart(2, '0') : ''}`;
+        }
+
         // Helpers de formato y diferencia horaria
         function getTimeInfo(date, tz) {
             const timeStr = new Intl.DateTimeFormat('es-MX', {
@@ -459,13 +545,16 @@
             const minute = parseInt(hour24Parts.find(p => p.type === 'minute').value, 10);
 
             // Diferencia horaria exacta en horas respecto a CDMX
-            const tzDate = new Date(date.toLocaleString('en-US', { timeZone: tz }));
-            const baseDate = new Date(date.toLocaleString('en-US', { timeZone: BASE_TZ }));
-            const diffHours = Math.round(((tzDate - baseDate) / (1000 * 60 * 60)) * 2) / 2; // Soporta medias horas (ej. India)
+            const tzOffsetMin = getTimezoneOffsetMinutes(date, tz);
+            const baseOffsetMin = getTimezoneOffsetMinutes(date, BASE_TZ);
+            const diffHours = Math.round(((tzOffsetMin - baseOffsetMin) / 60) * 2) / 2;
 
             let diffLabel = 'Misma hora';
             if (diffHours > 0) diffLabel = `+${diffHours}h vs CDMX`;
             if (diffHours < 0) diffLabel = `${diffHours}h vs CDMX`;
+
+            const tzAbbr = getTimezoneAbbr(date, tz);
+            const utcOffsetStr = formatUtcOffset(tzOffsetMin);
 
             // Estado laboral / día / noche
             let status = { label: 'Noche', color: 'text-slate-400', bg: 'bg-slate-800/80 border-slate-700', dot: 'bg-slate-500', icon: 'moon', isWork: false };
@@ -475,7 +564,7 @@
                 status = { label: 'Fuera de horario', color: 'text-amber-400', bg: 'bg-amber-500/10 border-amber-500/30', dot: 'bg-amber-500', icon: hour24 < 19 ? 'sunrise' : 'sunset', isWork: false };
             }
 
-            return { timeStr, dateStr, hour24, minute, diffHours, diffLabel, status };
+            return { timeStr, dateStr, hour24, minute, diffHours, diffLabel, tzAbbr, utcOffsetStr, status };
         }
 
         function updateDashboard() {
@@ -484,6 +573,9 @@
             // 1. Actualizar reloj principal CDMX
             const baseInfo = getTimeInfo(refDate, BASE_TZ);
             document.getElementById('base-clock').textContent = baseInfo.timeStr;
+            document.getElementById('base-tz-abbr').textContent = baseInfo.tzAbbr;
+            document.getElementById('base-tz-detail').textContent = `${BASE_TZ} • ${baseInfo.tzAbbr} (${baseInfo.utcOffsetStr})`;
+
             document.getElementById('base-date').textContent = new Intl.DateTimeFormat('es-MX', {
                 timeZone: BASE_TZ,
                 weekday: 'long',
@@ -502,7 +594,7 @@
                 hour: '2-digit',
                 minute: '2-digit',
                 hour12: use12Hour
-            }).format(refDate);
+            }).format(refDate) + ` ${baseInfo.tzAbbr}`;
 
             // 2. Renderizar tarjetas de relojes mundiales
             const cardsGrid = document.getElementById('cards-grid');
@@ -532,8 +624,11 @@
                     </div>
 
                     <div class="my-2">
-                        <div class="text-2xl sm:text-3xl font-bold text-white font-mono tracking-tight">${info.timeStr}</div>
-                        <div class="flex items-center justify-between mt-1">
+                        <div class="flex items-baseline gap-2 flex-wrap">
+                            <div class="text-2xl sm:text-3xl font-bold text-white font-mono tracking-tight">${info.timeStr}</div>
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-royal-500/15 text-royal-300 border border-royal-500/35 font-mono" title="Zona Horaria">${info.tzAbbr}</span>
+                        </div>
+                        <div class="flex items-center justify-between mt-1.5">
                             <span class="text-xs text-slate-400 capitalize">${info.dateStr}</span>
                             <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-royal-500/10 text-royal-400 border border-royal-500/20">${info.diffLabel}</span>
                         </div>
@@ -544,7 +639,7 @@
                             <i data-lucide="${info.status.icon}" class="w-3.5 h-3.5"></i>
                             ${info.status.label}
                         </span>
-                        <span class="text-[10px] font-mono text-slate-600">${cityObj.tz.split('/')[1] || cityObj.tz}</span>
+                        <span class="text-[10px] font-mono text-slate-500">${info.tzAbbr} • ${info.utcOffsetStr}</span>
                     </div>
                 `;
                 cardsGrid.appendChild(card);
@@ -576,6 +671,8 @@
                 ...activeCityIds.map(id => ALL_CITIES.find(c => c.id === id)).filter(Boolean)
             ];
 
+            const baseHourNow = getTimeInfo(refDate, BASE_TZ).hour24;
+
             listToRender.forEach(item => {
                 const info = getTimeInfo(refDate, item.tz);
                 const row = document.createElement('div');
@@ -597,7 +694,6 @@
                     }
 
                     // Resaltar la hora actualmente seleccionada en CDMX
-                    const baseHourNow = getTimeInfo(refDate, BASE_TZ).hour24;
                     const isSelected = h === baseHourNow;
                     const highlightClass = isSelected ? 'ring-2 ring-white z-10 scale-105 font-bold' : '';
 
@@ -609,11 +705,14 @@
                 }
 
                 row.innerHTML = `
-                    <div class="w-36 shrink-0 flex items-center justify-between pr-2">
+                    <div class="w-44 shrink-0 flex items-center justify-between pr-2">
                         <span class="text-xs font-medium truncate ${item.isBase ? 'text-royal-400 font-semibold' : 'text-slate-300'}">
                             ${item.city}
                         </span>
-                        <span class="text-[11px] font-mono text-slate-400">${info.timeStr.slice(0, 5)}</span>
+                        <span class="text-[11px] font-mono text-slate-400 flex items-center gap-1">
+                            <span>${info.timeStr.slice(0, 5)}</span>
+                            <span class="text-[10px] text-royal-300 font-semibold">${info.tzAbbr}</span>
+                        </span>
                     </div>
                     <div class="flex-1 flex gap-0.5 items-center">
                         ${blocksHtml}
@@ -629,14 +728,14 @@
             const baseInfo = getTimeInfo(refDate, BASE_TZ);
             let text = `📅 Resumen de Horarios Coordinados (${isLiveMode ? 'Actual' : 'Propuesta'})\n`;
             text += `──────────────────────\n`;
-            text += `🇲🇽 Ciudad de México (Base): ${baseInfo.timeStr} (${baseInfo.dateStr})\n`;
+            text += `🇲🇽 Ciudad de México (Base): ${baseInfo.timeStr} ${baseInfo.tzAbbr} (${baseInfo.dateStr})\n`;
 
             activeCityIds.forEach(id => {
                 const c = ALL_CITIES.find(item => item.id === id);
                 if (!c) return;
                 const info = getTimeInfo(refDate, c.tz);
                 const statusIcon = info.status.isWork ? '🟢' : (info.status.label === 'Noche' ? '🌙' : '🟡');
-                text += `${statusIcon} ${c.city}: ${info.timeStr} (${info.diffLabel})\n`;
+                text += `${statusIcon} ${c.city}: ${info.timeStr} ${info.tzAbbr} (${info.diffLabel})\n`;
             });
 
             // Fallback compatible con iFrame
