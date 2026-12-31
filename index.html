@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestión de Usos Horarios Globales | CDMX Base</title>
+    <title>Global Timezone Management &amp; Executive Templates | CDMX Base</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fuente Inter para un diseño ejecutivo y minimalista -->
+    <!-- Inter Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -26,8 +26,16 @@
                         royal: {
                             400: '#60A5FA',
                             500: '#3B82F6',
-                            600: '#2563EB', // Azul Rey principal
+                            600: '#2563EB',
                             700: '#1D4ED8',
+                        },
+                        fiserv: {
+                            navy: '#002B49',
+                            dark: '#001B30',
+                            orange: '#FF6600',
+                            amber: '#F58220',
+                            teal: '#00A3AD',
+                            light: '#F4F7FA'
                         }
                     }
                 }
@@ -35,12 +43,17 @@
         }
     </script>
     <style>
-        /* Estilos personalizados para el deslizador (slider) y scrollbar */
         body {
-            background-color: #070B14;
-            color: #F8FAFC;
+            background-color: #F1F5F9;
+            color: #0F172A;
             font-family: 'Inter', sans-serif;
             overflow-x: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        html.dark body {
+            background-color: #070B14;
+            color: #F8FAFC;
         }
         
         /* Custom Range Slider */
@@ -52,9 +65,13 @@
             width: 100%;
         }
         input[type=range].time-slider::-webkit-slider-runnable-track {
-            background: #1E293B;
+            background: #CBD5E1;
             height: 8px;
             border-radius: 9999px;
+            border: 1px solid #94A3B8;
+        }
+        html.dark input[type=range].time-slider::-webkit-slider-runnable-track {
+            background: #1E293B;
             border: 1px solid #334155;
         }
         input[type=range].time-slider::-webkit-slider-thumb {
@@ -73,17 +90,23 @@
             transform: scale(1.15);
         }
 
-        /* Scrollbar minimalista */
+        /* Scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
         }
         ::-webkit-scrollbar-track {
+            background: #E2E8F0;
+        }
+        html.dark ::-webkit-scrollbar-track {
             background: #0B1120;
         }
         ::-webkit-scrollbar-thumb {
-            background: #334155;
+            background: #94A3B8;
             border-radius: 9999px;
+        }
+        html.dark ::-webkit-scrollbar-thumb {
+            background: #334155;
         }
         ::-webkit-scrollbar-thumb:hover {
             background: #2563EB;
@@ -92,32 +115,38 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-royal-600 selection:text-white">
 
-    <!-- Notificación Toast (en lugar de alert) -->
+    <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
         <div class="bg-slate-900 border border-royal-500/60 text-white px-5 py-3 rounded-xl shadow-2xl shadow-royal-900/40 flex items-center gap-3">
             <i data-lucide="check-circle-2" class="w-5 h-5 text-royal-400"></i>
-            <span id="toast-message" class="text-sm font-medium">Resumen copiado al portapapeles</span>
+            <span id="toast-message" class="text-sm font-medium">Copied to clipboard</span>
         </div>
     </div>
 
-    <!-- Header / Barra Superior -->
-    <header class="border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-md sticky top-0 z-30">
+    <!-- Header / Top Bar -->
+    <header class="border-b border-slate-200 dark:border-slate-800/80 bg-white/80 dark:bg-slate-950/70 backdrop-blur-md sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-royal-600 flex items-center justify-center shadow-lg shadow-royal-600/30">
                     <i data-lucide="globe" class="w-5 h-5 text-white"></i>
                 </div>
                 <div>
-                    <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-white">GlobalTime <span class="text-royal-400 font-light">Executive</span></h1>
-                    <p class="text-xs text-slate-400">Gestión de Usos horarios y coordinación en mis Proyectos</p>
+                    <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-slate-900 dark:text-white">GlobalTime <span class="text-royal-500 dark:text-royal-400 font-light">Executive</span></h1>
+                    <p class="text-xs text-slate-600 dark:text-slate-400">Timezone management &amp; project coordination</p>
                 </div>
             </div>
 
-            <!-- Controles globales -->
-            <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-end">
+            <!-- Global Controls -->
+            <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
+                <!-- Night / Day Mode Toggle -->
+                <button id="btn-theme-toggle" onclick="toggleTheme()" title="Toggle Day / Night Mode" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 px-3 py-2 rounded-xl text-xs font-medium transition-all">
+                    <i id="theme-icon" data-lucide="sun" class="w-4 h-4 text-amber-500"></i>
+                    <span id="theme-label">Day Mode</span>
+                </button>
+
                 <!-- Toggle 12h / 24h -->
-                <div class="flex items-center bg-slate-900 border border-slate-800 rounded-xl p-1">
-                    <button id="btn-12h" onclick="setFormat(true)" class="px-3 py-1.5 text-xs font-medium rounded-lg transition-all text-slate-400 hover:text-white">
+                <div class="flex items-center bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl p-1">
+                    <button id="btn-12h" onclick="setFormat(true)" class="px-3 py-1.5 text-xs font-medium rounded-lg transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
                         12H
                     </button>
                     <button id="btn-24h" onclick="setFormat(false)" class="px-3 py-1.5 text-xs font-medium rounded-lg transition-all bg-royal-600 text-white shadow-sm">
@@ -125,22 +154,22 @@
                     </button>
                 </div>
 
-                <!-- Botón Copiar Resumen -->
+                <!-- Copy Summary Button -->
                 <button onclick="copySummary()" class="flex items-center gap-2 bg-royal-600 hover:bg-royal-500 text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-xl transition-all shadow-lg shadow-royal-600/20 active:scale-95">
                     <i data-lucide="copy" class="w-4 h-4"></i>
-                    <span>Copiar Resumen</span>
+                    <span>Copy Summary</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Contenido Principal -->
+    <!-- Main Content -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1 w-full">
 
-        <!-- 1. Sección Superior: Reloj Base CDMX + Buscador/Agregador de Ciudades -->
+        <!-- 1. Top Section: CDMX Base Clock + Add City Panel -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <!-- Reloj Principal CDMX -->
-            <div class="lg:col-span-7 bg-gradient-to-br from-slate-900 via-slate-900 to-royal-950/50 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden">
+            <!-- Base Clock CDMX -->
+            <div class="lg:col-span-7 bg-gradient-to-br from-white via-white to-blue-50 dark:from-slate-900 dark:via-slate-900 dark:to-royal-950/50 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden shadow-sm">
                 <div class="absolute -right-12 -top-12 w-48 h-48 bg-royal-600/10 rounded-full blur-3xl pointer-events-none"></div>
                 
                 <div class="flex items-center justify-between mb-4">
@@ -149,91 +178,91 @@
                           <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-royal-400 opacity-75"></span>
                           <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-royal-500"></span>
                         </span>
-                        <span class="text-xs font-semibold uppercase tracking-wider text-royal-400">Zona Horaria Base</span>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-royal-600 dark:text-royal-400">Base Timezone</span>
                     </div>
-                    <span id="base-status-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-                        Cargando...
+                    <span id="base-status-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
+                        Loading...
                     </span>
                 </div>
 
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                     <div>
-                        <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight flex items-center gap-2">
-                            Ciudad de México <span class="text-base font-normal text-slate-400">(CDMX)</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                            Mexico City <span class="text-base font-normal text-slate-500 dark:text-slate-400">(CDMX)</span>
                         </h2>
-                        <p id="base-date" class="text-sm text-slate-400 mt-1 capitalize">Cargando fecha...</p>
+                        <p id="base-date" class="text-sm text-slate-600 dark:text-slate-400 mt-1 capitalize">Loading date...</p>
                         <p id="base-tz-detail" class="text-xs text-slate-500 mt-0.5 font-mono">America/Mexico_City • CST (UTC-6)</p>
                     </div>
                     <div class="text-left sm:text-right">
                         <div class="flex items-baseline justify-start sm:justify-end gap-2.5">
-                            <div id="base-clock" class="text-4xl sm:text-5xl font-bold text-white tracking-tight font-mono">
+                            <div id="base-clock" class="text-4xl sm:text-5xl font-bold text-slate-900 dark:text-white tracking-tight font-mono">
                                 --:--:--
                             </div>
-                            <span id="base-tz-abbr" class="text-base sm:text-xl font-bold text-royal-300 font-mono bg-royal-500/15 border border-royal-500/40 px-2.5 py-1 rounded-lg shadow-sm">
+                            <span id="base-tz-abbr" class="text-base sm:text-xl font-bold text-royal-700 dark:text-royal-300 font-mono bg-royal-500/15 border border-royal-500/40 px-2.5 py-1 rounded-lg shadow-sm">
                                 CST
                             </span>
                         </div>
-                        <p id="mode-indicator" class="text-xs text-royal-400 mt-1.5 font-medium">
-                            Tiempo real sincronizado
+                        <p id="mode-indicator" class="text-xs text-royal-600 dark:text-royal-400 mt-1.5 font-medium">
+                            ● Real-time synchronized
                         </p>
                     </div>
                 </div>
             </div>
 
-            <!-- Panel para Agregar Ciudades -->
-            <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+            <!-- Add Timezone Panel -->
+            <div class="lg:col-span-5 bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-col justify-between shadow-sm">
                 <div>
-                    <h3 class="text-sm font-semibold text-white flex items-center gap-2 mb-1">
-                        <i data-lucide="plus-circle" class="w-4 h-4 text-royal-400"></i>
-                        Agregar Zona Horaria
+                    <h3 class="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2 mb-1">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-royal-600 dark:text-royal-400"></i>
+                        Add Timezone
                     </h3>
-                    <p class="text-xs text-slate-400 mb-4">Busca cualquier ciudad global o zona IANA para añadirla al panel y al planificador.</p>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 mb-4">Search any global city or IANA timezone to add it to the dashboard and meeting planner.</p>
                     
                     <div class="space-y-3">
                         <div class="relative">
-                            <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                            <select id="city-select" class="w-full bg-slate-950 border border-slate-700 text-slate-200 text-sm rounded-xl pl-10 pr-4 py-2.5 focus:outline-none focus:border-royal-500 focus:ring-1 focus:ring-royal-500 transition-all">
-                                <option value="">Selecciona una ciudad global...</option>
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <select id="city-select" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-xl pl-10 pr-4 py-2.5 focus:outline-none focus:border-royal-500 focus:ring-1 focus:ring-royal-500 transition-all">
+                                <option value="">Select a global city...</option>
                             </select>
                         </div>
-                        <button onclick="addSelectedCity()" class="w-full bg-slate-800 hover:bg-royal-600 text-white text-sm font-medium py-2.5 rounded-xl border border-slate-700 hover:border-royal-500 transition-all flex items-center justify-center gap-2">
+                        <button onclick="addSelectedCity()" class="w-full bg-slate-800 hover:bg-royal-600 dark:bg-slate-800 dark:hover:bg-royal-600 text-white text-sm font-medium py-2.5 rounded-xl border border-slate-700 hover:border-royal-500 transition-all flex items-center justify-center gap-2">
                             <i data-lucide="plus" class="w-4 h-4"></i>
-                            Añadir al Dashboard
+                            Add to Dashboard
                         </button>
                     </div>
                 </div>
-                <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-                    <span>Ciudades activas: <strong id="city-count" class="text-white">0</strong></span>
-                    <button onclick="resetDefaultCities()" class="text-royal-400 hover:text-royal-300 transition-colors">Restaurar predeterminadas</button>
+                <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
+                    <span>Active cities: <strong id="city-count" class="text-slate-900 dark:text-white">0</strong></span>
+                    <button onclick="resetDefaultCities()" class="text-royal-600 dark:text-royal-400 hover:text-royal-500 dark:hover:text-royal-300 transition-colors">Restore defaults</button>
                 </div>
             </div>
         </section>
 
-        <!-- 2. Sección Planificador de Reuniones (Meeting Planner Slider) -->
-        <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6">
+        <!-- 2. Meeting Planner & Overlap Section -->
+        <section class="bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
                 <div>
-                    <h3 class="text-base font-semibold text-white flex items-center gap-2">
-                        <i data-lucide="calendar-clock" class="w-5 h-5 text-royal-400"></i>
-                        Planificador de Reuniones & Coincidencias (Overlap)
+                    <h3 class="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                        <i data-lucide="calendar-clock" class="w-5 h-5 text-royal-600 dark:text-royal-400"></i>
+                        Meeting Planner &amp; Overlap
                     </h3>
-                    <p class="text-xs text-slate-400 mt-1">
-                        Desliza para simular una hora en CDMX y detectar fácilmente horarios laborales coincidentes (<span class="text-emerald-400 font-medium">9:00 AM - 6:00 PM</span>).
+                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                        Slide to simulate a time in CDMX and easily detect overlapping business hours (<span class="text-emerald-600 dark:text-emerald-400 font-medium">9:00 AM - 6:00 PM</span>).
                     </p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button id="btn-live-mode" onclick="resetToLive()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all flex items-center gap-1.5">
+                    <button id="btn-live-mode" onclick="resetToLive()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 transition-all flex items-center gap-1.5">
                         <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                        Volver a tiempo real
+                        Back to real time
                     </button>
                 </div>
             </div>
 
-            <!-- Control Deslizante (Slider) -->
-            <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-4 mb-5">
-                <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
-                    <span>Hora seleccionada en CDMX:</span>
-                    <span id="slider-cdmx-label" class="text-sm font-bold text-royal-400 font-mono">--:-- CST</span>
+            <!-- Slider -->
+            <div class="bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800/80 rounded-xl p-4 mb-5">
+                <div class="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 mb-2">
+                    <span>Selected time in CDMX:</span>
+                    <span id="slider-cdmx-label" class="text-sm font-bold text-royal-600 dark:text-royal-400 font-mono">--:-- CST</span>
                 </div>
                 <input type="range" id="time-slider" min="0" max="95" step="1" class="time-slider" oninput="handleSliderChange(this.value)">
                 <div class="flex justify-between text-[10px] text-slate-500 mt-2 font-mono">
@@ -245,69 +274,157 @@
                 </div>
             </div>
 
-            <!-- Línea de tiempo visual de coincidencia -->
-            <div id="overlap-summary" class="mb-4 text-xs flex flex-wrap items-center gap-2">
-                <!-- Se genera dinámicamente -->
-            </div>
+            <!-- Overlap Summary -->
+            <div id="overlap-summary" class="mb-4 text-xs flex flex-wrap items-center gap-2"></div>
 
             <div class="overflow-x-auto pb-2">
-                <div id="timeline-container" class="min-w-[720px] space-y-2.5">
-                    <!-- Filas de la línea de tiempo generadas con JS -->
+                <div id="timeline-container" class="min-w-[720px] space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- 3. Outlook New 365 Email Templates (Fiserv UX Style) -->
+        <section class="bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-fiserv-navy text-white">
+                            FISERV UX
+                        </span>
+                        <span class="text-xs font-semibold text-fiserv-orange uppercase tracking-wider">Outlook New 365 Ready</span>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2 mt-1.5">
+                        <i data-lucide="mail" class="w-5 h-5 text-fiserv-orange"></i>
+                        Executive Email Templates for Outlook 365
+                    </h3>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                        Select a template, customize the fields if needed, and copy either the rich UX banner directly into <strong>New Outlook 365</strong> or as plain text / raw HTML.
+                    </p>
+                </div>
+
+                <!-- Template Selector Buttons -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="selectTemplate('short_exec')" id="tab-short_exec" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-fiserv-navy text-white shadow-sm transition-all">
+                        1. Short &amp; Executive (Banco General)
+                    </button>
+                    <button onclick="selectTemplate('project_status')" id="tab-project_status" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 transition-all">
+                        2. Project Status &amp; Risks
+                    </button>
+                    <button onclick="selectTemplate('steering')" id="tab-steering" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 transition-all">
+                        3. Steering Committee
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                <!-- Left Column: Editable Fields & Controls -->
+                <div class="xl:col-span-5 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Meeting Subject</label>
+                        <input id="tpl-subject" type="text" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-fiserv-orange" />
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Project / Client Tag</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input id="tpl-project-code" type="text" placeholder="Project Code e.g. PR26002810" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-fiserv-orange" />
+                            <input id="tpl-client-name" type="text" placeholder="Client e.g. Banco General" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-fiserv-orange" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Meeting Body (Editable Text)</label>
+                        <textarea id="tpl-body" rows="13" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-xs text-slate-900 dark:text-white font-mono leading-relaxed focus:outline-none focus:border-fiserv-orange"></textarea>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap gap-2.5 pt-1">
+                        <button onclick="copyOutlookRichHtml()" class="flex-1 min-w-[180px] flex items-center justify-center gap-2 bg-fiserv-orange hover:bg-orange-600 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-orange-500/20 transition-all active:scale-95">
+                            <i data-lucide="mail-check" class="w-4 h-4"></i>
+                            <span>Copy UX Banner for Outlook 365</span>
+                        </button>
+                        <button onclick="copyOutlookPlainText()" class="flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium px-3.5 py-2.5 rounded-xl transition-all">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>Copy Plain Text</span>
+                        </button>
+                        <button onclick="copyOutlookRawHtml()" class="flex items-center justify-center gap-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-xs font-medium px-3.5 py-2.5 rounded-xl transition-all">
+                            <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+                            <span>Raw HTML</span>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                        <strong>Tip for Outlook New 365:</strong> Click <em>Copy UX Banner for Outlook 365</em>, open a new email in Outlook, and paste with <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded text-[10px]">Ctrl+V</kbd> (or <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded text-[10px]">Cmd+V</kbd>). The Fiserv banner and executive layout will render automatically.
+                    </p>
+                </div>
+
+                <!-- Right Column: Live Fiserv UX Banner Preview -->
+                <div class="xl:col-span-7">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                            <i data-lucide="eye" class="w-4 h-4 text-fiserv-teal"></i>
+                            Live Preview (Fiserv UX Banner)
+                        </span>
+                        <span class="text-[11px] text-slate-500 font-mono">Official Palette: #002B49 • #FF6600 • #00A3AD</span>
+                    </div>
+
+                    <div class="border border-slate-300 dark:border-slate-700 rounded-2xl overflow-hidden bg-slate-200/70 dark:bg-slate-950 p-3 sm:p-5">
+                        <!-- Rendered Preview Container -->
+                        <div id="tpl-preview-container" class="bg-white text-slate-800 rounded-xl overflow-hidden shadow-lg max-h-[560px] overflow-y-auto">
+                            <!-- Populated dynamically by JS -->
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- 3. Grid de Tarjetas de Relojes Mundiales -->
+        <!-- 4. World Clocks Grid -->
         <section>
             <div class="flex items-center justify-between mb-4">
-                <h3 class="text-base font-semibold text-white flex items-center gap-2">
-                    <i data-lucide="layout-grid" class="w-4 h-4 text-royal-400"></i>
-                    Relojes Mundiales
+                <h3 class="text-base font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i data-lucide="layout-grid" class="w-4 h-4 text-royal-600 dark:text-royal-400"></i>
+                    World Clocks
                 </h3>
-                <div class="flex items-center gap-3 text-[11px] text-slate-400">
-                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Laboral</span>
-                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Fuera de horario</span>
-                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-500"></span> Noche</span>
+                <div class="flex items-center gap-3 text-[11px] text-slate-600 dark:text-slate-400">
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Business</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Off-hours</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-500"></span> Night</span>
                 </div>
             </div>
 
-            <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                <!-- Tarjetas generadas dinámicamente -->
-            </div>
+            <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
         </section>
 
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-slate-800/60 py-4 text-center text-xs text-slate-500">
-        GlobalTime Executive • Diseñado por José Luis Rodríguez para gestión Internacional de equipos TI y negocios • Base: Ciudad de México (America/Mexico_City)
+    <footer class="border-t border-slate-200 dark:border-slate-800/60 py-4 text-center text-xs text-slate-500">
+        GlobalTime Executive • Designed by José Luis Rodríguez for International IT &amp; Business Management • Base: Mexico City (America/Mexico_City)
     </footer>
 
     <script>
-        // Base de datos de ciudades globales de negocios y TI con sus zonas IANA
+        // Global cities database with IANA timezones
         const ALL_CITIES = [
-            { id: 'nyc', city: 'Nueva York', country: 'EE. UU.', tz: 'America/New_York', tag: 'Finanzas / TI' },
-            { id: 'lon', city: 'Londres', country: 'Reino Unido', tz: 'Europe/London', tag: 'EMEA Hub' },
-            { id: 'mad', city: 'Madrid', country: 'España', tz: 'Europe/Madrid', tag: 'Europa' },
-            { id: 'tok', city: 'Tokio', country: 'Japón', tz: 'Asia/Tokyo', tag: 'APAC Tech' },
-            { id: 'sao', city: 'São Paulo', country: 'Brasil', tz: 'America/Sao_Paulo', tag: 'LATAM Hub' },
-            { id: 'lax', city: 'Los Ángeles', country: 'EE. UU.', tz: 'America/Los_Angeles', tag: 'Costa Oeste' },
-            { id: 'bue', city: 'Buenos Aires', country: 'Argentina', tz: 'America/Argentina/Buenos_Aires', tag: 'Cono Sur' },
-            { id: 'syd', city: 'Sídney', country: 'Australia', tz: 'Australia/Sydney', tag: 'Oceanía' },
+            { id: 'nyc', city: 'New York', country: 'USA', tz: 'America/New_York', tag: 'Finance / IT' },
+            { id: 'lon', city: 'London', country: 'UK', tz: 'Europe/London', tag: 'EMEA Hub' },
+            { id: 'mad', city: 'Madrid', country: 'Spain', tz: 'Europe/Madrid', tag: 'Europe' },
+            { id: 'tok', city: 'Tokyo', country: 'Japan', tz: 'Asia/Tokyo', tag: 'APAC Tech' },
+            { id: 'sao', city: 'São Paulo', country: 'Brazil', tz: 'America/Sao_Paulo', tag: 'LATAM Hub' },
+            { id: 'lax', city: 'Los Angeles', country: 'USA', tz: 'America/Los_Angeles', tag: 'West Coast' },
+            { id: 'bue', city: 'Buenos Aires', country: 'Argentina', tz: 'America/Argentina/Buenos_Aires', tag: 'South Cone' },
+            { id: 'syd', city: 'Sydney', country: 'Australia', tz: 'Australia/Sydney', tag: 'Oceania' },
             { id: 'blr', city: 'Bangalore', country: 'India', tz: 'Asia/Kolkata', tag: 'IT Delivery' },
-            { id: 'ber', city: 'Berlín', country: 'Alemania', tz: 'Europe/Berlin', tag: 'Ingeniería' },
+            { id: 'ber', city: 'Berlin', country: 'Germany', tz: 'Europe/Berlin', tag: 'Engineering' },
             { id: 'bog', city: 'Bogotá', country: 'Colombia', tz: 'America/Bogota', tag: 'LATAM' },
             { id: 'scl', city: 'Santiago', country: 'Chile', tz: 'America/Santiago', tag: 'LATAM' },
-            { id: 'tor', city: 'Toronto', country: 'Canadá', tz: 'America/Toronto', tag: 'Norteamérica' },
-            { id: 'par', city: 'París', country: 'Francia', tz: 'Europe/Paris', tag: 'Europa' },
-            { id: 'sin', city: 'Singapur', country: 'Singapur', tz: 'Asia/Singapore', tag: 'APAC Hub' },
-            { id: 'dub', city: 'Dubái', country: 'EAU', tz: 'Asia/Dubai', tag: 'Medio Oriente' }
+            { id: 'tor', city: 'Toronto', country: 'Canada', tz: 'America/Toronto', tag: 'North America' },
+            { id: 'par', city: 'Paris', country: 'France', tz: 'Europe/Paris', tag: 'Europe' },
+            { id: 'sin', city: 'Singapore', country: 'Singapore', tz: 'Asia/Singapore', tag: 'APAC Hub' },
+            { id: 'dub', city: 'Dubai', country: 'UAE', tz: 'Asia/Dubai', tag: 'Middle East' }
         ];
 
         const DEFAULT_IDS = ['nyc', 'lon', 'mad', 'tok', 'sao', 'lax', 'bue', 'syd', 'blr', 'ber'];
         const BASE_TZ = 'America/Mexico_City';
 
-        // Mapa de abreviaturas de zona horaria (estándar y horario de verano) y su offset estándar en minutos
+        // Timezone abbreviations and standard offsets
         const TZ_ABBR_MAP = {
             'America/Mexico_City': { std: 'CST', stdOffset: -360 },
             'America/New_York': { std: 'EST', dst: 'EDT', stdOffset: -300 },
@@ -328,18 +445,99 @@
             'Asia/Dubai': { std: 'GST', stdOffset: 240 }
         };
 
-        // Estado de la aplicación
+        // Application State
         let activeCityIds = [...DEFAULT_IDS];
         let use12Hour = false;
         let isLiveMode = true;
-        let simulatedMinutesFromMidnight = 0; // Para el slider (0 a 1439)
+        let simulatedMinutesFromMidnight = 0;
 
-        // Inicialización
+        // Email Templates Data (Outlook New 365 - Fiserv UX)
+        const EMAIL_TEMPLATES = {
+            short_exec: {
+                subject: 'PR26002810 | Banco General | [Topic] Alignment',
+                projectCode: 'PR26002810',
+                clientName: 'Banco General',
+                bannerTitle: 'Project Alignment Invitation',
+                body: `Dear Team,
+
+The purpose of this meeting is to review [Specific Topic] and ensure alignment on the activities required to support the Banco General project.
+
+Agenda:
+• Review current status and outstanding items.
+• Discuss dependencies, risks, and required decisions.
+• Agree on next steps, action owners, and target dates.
+
+Expected Outcome: Confirm alignment and establish clear next steps to ensure project continuity.
+
+Thank you for your participation and support.
+
+Best regards,
+Jose Luis Rodriguez
+Project Manager | Fiserv`
+            },
+            project_status: {
+                subject: 'PR26002810 | Banco General | Weekly Status & Risk Review',
+                projectCode: 'PR26002810',
+                clientName: 'Banco General',
+                bannerTitle: 'Weekly Project Status & Risk Review',
+                body: `Dear Team,
+
+We are scheduling this session to review the current progress, deliverables, and open risks for the Banco General engagement.
+
+Agenda:
+• Review milestone completion and deliverables status.
+• Analyze active blockers, dependencies, and mitigation plans.
+• Confirm resource allocation and upcoming sprint priorities.
+
+Expected Outcome: Aligned recovery/execution plan and approved action items with owners and due dates.
+
+Thank you for your participation and support.
+
+Best regards,
+Jose Luis Rodriguez
+Project Manager | Fiserv`
+            },
+            steering: {
+                subject: 'PR26002810 | Banco General | Executive Steering Committee',
+                projectCode: 'PR26002810',
+                clientName: 'Banco General',
+                bannerTitle: 'Executive Steering Committee',
+                body: `Dear Steering Committee Members,
+
+The purpose of this meeting is to present the executive summary, overall project health, and key strategic decisions required for the Banco General program.
+
+Agenda:
+• Executive dashboard and milestone status overview.
+• Key risks, escalations, and change requests.
+• Strategic decisions and next-phase confirmation.
+
+Expected Outcome: Executive sign-off on critical decisions and clear guidance for project continuity.
+
+Thank you for your participation and support.
+
+Best regards,
+Jose Luis Rodriguez
+Project Manager | Fiserv`
+            }
+        };
+
+        let currentTemplateKey = 'short_exec';
+
+        // Initialization
         window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
             populateCitySelect();
             syncSliderToCurrentCDMX();
             updateDashboard();
-            // Actualizar cada segundo si está en modo tiempo real
+            loadTemplate('short_exec');
+
+            // Listen for edits in template fields
+            document.getElementById('tpl-subject').addEventListener('input', renderTemplatePreview);
+            document.getElementById('tpl-project-code').addEventListener('input', renderTemplatePreview);
+            document.getElementById('tpl-client-name').addEventListener('input', renderTemplatePreview);
+            document.getElementById('tpl-body').addEventListener('input', renderTemplatePreview);
+
+            // Update every second in live mode
             setInterval(() => {
                 if (isLiveMode) {
                     syncSliderToCurrentCDMX();
@@ -348,10 +546,48 @@
             }, 1000);
         });
 
-        // Llenar el selector desplegable de zonas IANA
+        // ==========================================
+        // 1. DAY / NIGHT THEME TOGGLE
+        // ==========================================
+        function initTheme() {
+            const savedTheme = localStorage.getItem('globaltime_theme');
+            if (savedTheme === 'light') {
+                document.documentElement.classList.remove('dark');
+            } else {
+                document.documentElement.classList.add('dark');
+            }
+            updateThemeButtonUI();
+        }
+
+        function toggleTheme() {
+            const htmlEl = document.documentElement;
+            htmlEl.classList.toggle('dark');
+            const isDark = htmlEl.classList.contains('dark');
+            localStorage.setItem('globaltime_theme', isDark ? 'dark' : 'light');
+            updateThemeButtonUI();
+            showToast(isDark ? 'Night Mode enabled' : 'Day Mode enabled');
+        }
+
+        function updateThemeButtonUI() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const iconEl = document.getElementById('theme-icon');
+            const labelEl = document.getElementById('theme-label');
+            if (isDark) {
+                iconEl.setAttribute('data-lucide', 'sun');
+                labelEl.textContent = 'Day Mode';
+            } else {
+                iconEl.setAttribute('data-lucide', 'moon');
+                labelEl.textContent = 'Night Mode';
+            }
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 2. CITY SELECTOR & DASHBOARD CLOCKS
+        // ==========================================
         function populateCitySelect() {
             const select = document.getElementById('city-select');
-            select.innerHTML = '<option value="">Selecciona una ciudad global...</option>';
+            select.innerHTML = '<option value="">Select a global city...</option>';
             ALL_CITIES.forEach(item => {
                 if (!activeCityIds.includes(item.id)) {
                     const option = document.createElement('option');
@@ -371,7 +607,7 @@
                 activeCityIds.push(id);
                 populateCitySelect();
                 updateDashboard();
-                showToast('Ciudad agregada al dashboard');
+                showToast('City added to dashboard');
             }
         }
 
@@ -385,7 +621,7 @@
             activeCityIds = [...DEFAULT_IDS];
             populateCitySelect();
             updateDashboard();
-            showToast('Lista de ciudades restaurada');
+            showToast('Default city list restored');
         }
 
         function setFormat(is12) {
@@ -394,20 +630,18 @@
             const btn24 = document.getElementById('btn-24h');
             if (is12) {
                 btn12.className = 'px-3 py-1.5 text-xs font-medium rounded-lg transition-all bg-royal-600 text-white shadow-sm';
-                btn24.className = 'px-3 py-1.5 text-xs font-medium rounded-lg transition-all text-slate-400 hover:text-white';
+                btn24.className = 'px-3 py-1.5 text-xs font-medium rounded-lg transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
             } else {
                 btn24.className = 'px-3 py-1.5 text-xs font-medium rounded-lg transition-all bg-royal-600 text-white shadow-sm';
-                btn12.className = 'px-3 py-1.5 text-xs font-medium rounded-lg transition-all text-slate-400 hover:text-white';
+                btn12.className = 'px-3 py-1.5 text-xs font-medium rounded-lg transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
             }
             updateDashboard();
         }
 
-        // Obtener un objeto Date ajustado a la hora base actual o simulada en CDMX
         function getReferenceDate() {
             const now = new Date();
             if (isLiveMode) return now;
 
-            // Construir fecha simulada manteniendo el día actual en CDMX
             const parts = new Intl.DateTimeFormat('en-CA', {
                 timeZone: BASE_TZ,
                 year: 'numeric',
@@ -422,7 +656,6 @@
             const hh = String(Math.floor(simulatedMinutesFromMidnight / 60)).padStart(2, '0');
             const mm = String(simulatedMinutesFromMidnight % 60).padStart(2, '0');
 
-            // Crear ISO string con offset de CDMX (CST -06:00)
             return new Date(`${y}-${m}-${d}T${hh}:${mm}:00-06:00`);
         }
 
@@ -439,7 +672,7 @@
             const min = parseInt(parts.find(p => p.type === 'minute').value, 10);
             const totalMin = h * 60 + min;
             simulatedMinutesFromMidnight = totalMin;
-            const sliderStep = Math.floor(totalMin / 15);
+            const sliderStep = Math.min(95, Math.floor(totalMin / 15));
             document.getElementById('time-slider').value = sliderStep;
         }
 
@@ -453,10 +686,9 @@
             isLiveMode = true;
             syncSliderToCurrentCDMX();
             updateDashboard();
-            showToast('Sincronizado con la hora actual');
+            showToast('Synchronized with current time');
         }
 
-        // Calcular offset UTC en minutos de una zona horaria para una fecha dada
         function getTimezoneOffsetMinutes(date, tz) {
             const parts = new Intl.DateTimeFormat('en-US', {
                 timeZone: tz,
@@ -479,19 +711,15 @@
             return Math.round((asUTC - date.getTime()) / (1000 * 60));
         }
 
-        // Obtener abreviatura de zona horaria (ej. CST, EST, EDT, CET, CEST, JST, etc.)
         function getTimezoneAbbr(date, tz) {
             const offsetMin = getTimezoneOffsetMinutes(date, tz);
             const entry = TZ_ABBR_MAP[tz];
-
             if (entry) {
                 if (entry.dst && offsetMin > entry.stdOffset) {
                     return entry.dst;
                 }
                 return entry.std;
             }
-
-            // Fallback usando Intl si se agrega una zona no mapeada
             try {
                 const parts = new Intl.DateTimeFormat('en-US', {
                     timeZone: tz,
@@ -500,7 +728,6 @@
                 const tzPart = parts.find(p => p.type === 'timeZoneName');
                 if (tzPart && tzPart.value) return tzPart.value;
             } catch (e) {}
-
             const sign = offsetMin >= 0 ? '+' : '-';
             const abs = Math.abs(offsetMin);
             const h = Math.floor(abs / 60);
@@ -516,9 +743,8 @@
             return `UTC${sign}${h}${m ? ':' + String(m).padStart(2, '0') : ''}`;
         }
 
-        // Helpers de formato y diferencia horaria
         function getTimeInfo(date, tz) {
-            const timeStr = new Intl.DateTimeFormat('es-MX', {
+            const timeStr = new Intl.DateTimeFormat('en-US', {
                 timeZone: tz,
                 hour: '2-digit',
                 minute: '2-digit',
@@ -526,7 +752,7 @@
                 hour12: use12Hour
             }).format(date);
 
-            const dateStr = new Intl.DateTimeFormat('es-MX', {
+            const dateStr = new Intl.DateTimeFormat('en-US', {
                 timeZone: tz,
                 weekday: 'short',
                 day: 'numeric',
@@ -544,24 +770,22 @@
             if (hour24 === 24) hour24 = 0;
             const minute = parseInt(hour24Parts.find(p => p.type === 'minute').value, 10);
 
-            // Diferencia horaria exacta en horas respecto a CDMX
             const tzOffsetMin = getTimezoneOffsetMinutes(date, tz);
             const baseOffsetMin = getTimezoneOffsetMinutes(date, BASE_TZ);
             const diffHours = Math.round(((tzOffsetMin - baseOffsetMin) / 60) * 2) / 2;
 
-            let diffLabel = 'Misma hora';
+            let diffLabel = 'Same time';
             if (diffHours > 0) diffLabel = `+${diffHours}h vs CDMX`;
             if (diffHours < 0) diffLabel = `${diffHours}h vs CDMX`;
 
             const tzAbbr = getTimezoneAbbr(date, tz);
             const utcOffsetStr = formatUtcOffset(tzOffsetMin);
 
-            // Estado laboral / día / noche
-            let status = { label: 'Noche', color: 'text-slate-400', bg: 'bg-slate-800/80 border-slate-700', dot: 'bg-slate-500', icon: 'moon', isWork: false };
+            let status = { label: 'Night', color: 'text-slate-600 dark:text-slate-400', bg: 'bg-slate-200/80 border-slate-300 dark:bg-slate-800/80 dark:border-slate-700', dot: 'bg-slate-500', icon: 'moon', isWork: false };
             if (hour24 >= 9 && hour24 < 18) {
-                status = { label: 'Horario laboral', color: 'text-emerald-400', bg: 'bg-emerald-500/10 border-emerald-500/30', dot: 'bg-emerald-500', icon: 'sun', isWork: true };
+                status = { label: 'Business Hours', color: 'text-emerald-700 dark:text-emerald-400', bg: 'bg-emerald-500/10 border-emerald-500/30', dot: 'bg-emerald-500', icon: 'sun', isWork: true };
             } else if ((hour24 >= 7 && hour24 < 9) || (hour24 >= 18 && hour24 < 21)) {
-                status = { label: 'Fuera de horario', color: 'text-amber-400', bg: 'bg-amber-500/10 border-amber-500/30', dot: 'bg-amber-500', icon: hour24 < 19 ? 'sunrise' : 'sunset', isWork: false };
+                status = { label: 'Off-hours', color: 'text-amber-700 dark:text-amber-400', bg: 'bg-amber-500/10 border-amber-500/30', dot: 'bg-amber-500', icon: hour24 < 19 ? 'sunrise' : 'sunset', isWork: false };
             }
 
             return { timeStr, dateStr, hour24, minute, diffHours, diffLabel, tzAbbr, utcOffsetStr, status };
@@ -570,13 +794,13 @@
         function updateDashboard() {
             const refDate = getReferenceDate();
 
-            // 1. Actualizar reloj principal CDMX
+            // 1. Base Clock CDMX
             const baseInfo = getTimeInfo(refDate, BASE_TZ);
             document.getElementById('base-clock').textContent = baseInfo.timeStr;
             document.getElementById('base-tz-abbr').textContent = baseInfo.tzAbbr;
             document.getElementById('base-tz-detail').textContent = `${BASE_TZ} • ${baseInfo.tzAbbr} (${baseInfo.utcOffsetStr})`;
 
-            document.getElementById('base-date').textContent = new Intl.DateTimeFormat('es-MX', {
+            document.getElementById('base-date').textContent = new Intl.DateTimeFormat('en-US', {
                 timeZone: BASE_TZ,
                 weekday: 'long',
                 day: 'numeric',
@@ -588,15 +812,15 @@
             baseBadge.textContent = baseInfo.status.label;
             baseBadge.className = `text-xs font-medium px-2.5 py-1 rounded-full border ${baseInfo.status.bg} ${baseInfo.status.color}`;
 
-            document.getElementById('mode-indicator').textContent = isLiveMode ? '● Tiempo real sincronizado' : '● Modo simulación (Planificador)';
-            document.getElementById('slider-cdmx-label').textContent = new Intl.DateTimeFormat('es-MX', {
+            document.getElementById('mode-indicator').textContent = isLiveMode ? '● Real-time synchronized' : '● Simulation mode (Planner)';
+            document.getElementById('slider-cdmx-label').textContent = new Intl.DateTimeFormat('en-US', {
                 timeZone: BASE_TZ,
                 hour: '2-digit',
                 minute: '2-digit',
                 hour12: use12Hour
             }).format(refDate) + ` ${baseInfo.tzAbbr}`;
 
-            // 2. Renderizar tarjetas de relojes mundiales
+            // 2. World Clocks Cards
             const cardsGrid = document.getElementById('cards-grid');
             cardsGrid.innerHTML = '';
 
@@ -609,32 +833,32 @@
                 if (info.status.isWork) workOverlapCount++;
 
                 const card = document.createElement('div');
-                card.className = 'group bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800 hover:border-royal-500/50 rounded-2xl p-5 transition-all duration-200 flex flex-col justify-between relative';
+                card.className = 'group bg-white/90 dark:bg-slate-900/90 hover:bg-slate-50 dark:hover:bg-slate-800/90 border border-slate-200 dark:border-slate-800 hover:border-royal-500/50 rounded-2xl p-5 transition-all duration-200 flex flex-col justify-between relative shadow-sm';
                 card.innerHTML = `
                     <div class="flex items-start justify-between gap-2 mb-3">
                         <div>
                             <div class="flex items-center gap-2">
-                                <h4 class="font-semibold text-white text-base leading-tight">${cityObj.city}</h4>
+                                <h4 class="font-semibold text-slate-900 dark:text-white text-base leading-tight">${cityObj.city}</h4>
                             </div>
-                            <p class="text-xs text-slate-400">${cityObj.country} • <span class="text-slate-500">${cityObj.tag}</span></p>
+                            <p class="text-xs text-slate-600 dark:text-slate-400">${cityObj.country} • <span class="text-slate-500">${cityObj.tag}</span></p>
                         </div>
-                        <button onclick="removeCity('${cityObj.id}')" title="Quitar ciudad" class="text-slate-600 hover:text-rose-400 p-1 rounded-lg transition-colors">
+                        <button onclick="removeCity('${cityObj.id}')" title="Remove city" class="text-slate-400 hover:text-rose-500 dark:text-slate-600 dark:hover:text-rose-400 p-1 rounded-lg transition-colors">
                             <i data-lucide="x" class="w-4 h-4"></i>
                         </button>
                     </div>
 
                     <div class="my-2">
                         <div class="flex items-baseline gap-2 flex-wrap">
-                            <div class="text-2xl sm:text-3xl font-bold text-white font-mono tracking-tight">${info.timeStr}</div>
-                            <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-royal-500/15 text-royal-300 border border-royal-500/35 font-mono" title="Zona Horaria">${info.tzAbbr}</span>
+                            <div class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white font-mono tracking-tight">${info.timeStr}</div>
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-royal-500/15 text-royal-700 dark:text-royal-300 border border-royal-500/35 font-mono" title="Timezone">${info.tzAbbr}</span>
                         </div>
                         <div class="flex items-center justify-between mt-1.5">
-                            <span class="text-xs text-slate-400 capitalize">${info.dateStr}</span>
-                            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-royal-500/10 text-royal-400 border border-royal-500/20">${info.diffLabel}</span>
+                            <span class="text-xs text-slate-600 dark:text-slate-400 capitalize">${info.dateStr}</span>
+                            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-royal-500/10 text-royal-700 dark:text-royal-400 border border-royal-500/20">${info.diffLabel}</span>
                         </div>
                     </div>
 
-                    <div class="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between">
+                    <div class="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between">
                         <span class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full border ${info.status.bg} ${info.status.color}">
                             <i data-lucide="${info.status.icon}" class="w-3.5 h-3.5"></i>
                             ${info.status.label}
@@ -645,10 +869,9 @@
                 cardsGrid.appendChild(card);
             });
 
-            // 3. Renderizar línea de tiempo visual (Planificador)
+            // 3. Meeting Planner Timeline
             renderTimeline(refDate, workOverlapCount);
 
-            // Re-inicializar iconos Lucide
             lucide.createIcons();
         }
 
@@ -656,18 +879,17 @@
             const summaryEl = document.getElementById('overlap-summary');
             const total = activeCityIds.length;
             summaryEl.innerHTML = `
-                <span class="text-slate-400">En la hora seleccionada:</span>
-                <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">
-                    ${workOverlapCount} de ${total} ciudades en horario laboral
+                <span class="text-slate-600 dark:text-slate-400">At selected hour:</span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 font-semibold">
+                    ${workOverlapCount} of ${total} cities in business hours
                 </span>
             `;
 
             const container = document.getElementById('timeline-container');
             container.innerHTML = '';
 
-            // Fila CDMX (Base) + Ciudades activas
             const listToRender = [
-                { city: 'Ciudad de México', tz: BASE_TZ, isBase: true },
+                { city: 'Mexico City', tz: BASE_TZ, isBase: true },
                 ...activeCityIds.map(id => ALL_CITIES.find(c => c.id === id)).filter(Boolean)
             ];
 
@@ -678,24 +900,21 @@
                 const row = document.createElement('div');
                 row.className = 'flex items-center gap-3';
 
-                // Crear los 24 bloques horarios centrados en el día de CDMX
                 let blocksHtml = '';
                 for (let h = 0; h < 24; h++) {
-                    // Calcular qué hora local corresponde a la hora `h` en CDMX
                     let localH = (h + info.diffHours) % 24;
                     if (localH < 0) localH += 24;
                     const displayH = Math.floor(localH);
 
-                    let blockColor = 'bg-slate-800/60 text-slate-600'; // Noche
+                    let blockColor = 'bg-slate-200/80 text-slate-500 dark:bg-slate-800/60 dark:text-slate-600';
                     if (displayH >= 9 && displayH < 18) {
-                        blockColor = 'bg-emerald-600/35 text-emerald-300 border border-emerald-500/30'; // Laboral
+                        blockColor = 'bg-emerald-600/25 text-emerald-800 dark:bg-emerald-600/35 dark:text-emerald-300 border border-emerald-500/30';
                     } else if ((displayH >= 7 && displayH < 9) || (displayH >= 18 && displayH < 21)) {
-                        blockColor = 'bg-amber-600/25 text-amber-300/80'; // Transición
+                        blockColor = 'bg-amber-500/25 text-amber-800 dark:bg-amber-600/25 dark:text-amber-300/80';
                     }
 
-                    // Resaltar la hora actualmente seleccionada en CDMX
                     const isSelected = h === baseHourNow;
-                    const highlightClass = isSelected ? 'ring-2 ring-white z-10 scale-105 font-bold' : '';
+                    const highlightClass = isSelected ? 'ring-2 ring-royal-600 dark:ring-white z-10 scale-105 font-bold' : '';
 
                     blocksHtml += `
                         <div class="flex-1 h-7 rounded flex items-center justify-center text-[10px] font-mono transition-all ${blockColor} ${highlightClass}">
@@ -705,13 +924,13 @@
                 }
 
                 row.innerHTML = `
-                    <div class="w-44 shrink-0 flex items-center justify-between pr-2">
-                        <span class="text-xs font-medium truncate ${item.isBase ? 'text-royal-400 font-semibold' : 'text-slate-300'}">
+                    <div class="w-48 shrink-0 flex items-center justify-between pr-2">
+                        <span class="text-xs font-medium truncate ${item.isBase ? 'text-royal-600 dark:text-royal-400 font-semibold' : 'text-slate-700 dark:text-slate-300'}">
                             ${item.city}
                         </span>
-                        <span class="text-[11px] font-mono text-slate-400 flex items-center gap-1">
+                        <span class="text-[11px] font-mono text-slate-600 dark:text-slate-400 flex items-center gap-1">
                             <span>${info.timeStr.slice(0, 5)}</span>
-                            <span class="text-[10px] text-royal-300 font-semibold">${info.tzAbbr}</span>
+                            <span class="text-[10px] text-royal-600 dark:text-royal-300 font-semibold">${info.tzAbbr}</span>
                         </span>
                     </div>
                     <div class="flex-1 flex gap-0.5 items-center">
@@ -722,23 +941,21 @@
             });
         }
 
-        // Copiar resumen rápido para WhatsApp o correo
         function copySummary() {
             const refDate = getReferenceDate();
             const baseInfo = getTimeInfo(refDate, BASE_TZ);
-            let text = `📅 Resumen de Horarios Coordinados (${isLiveMode ? 'Actual' : 'Propuesta'})\n`;
+            let text = `📅 Coordinated Time Summary (${isLiveMode ? 'Current' : 'Proposed'})\n`;
             text += `──────────────────────\n`;
-            text += `🇲🇽 Ciudad de México (Base): ${baseInfo.timeStr} ${baseInfo.tzAbbr} (${baseInfo.dateStr})\n`;
+            text += `🇲🇽 Mexico City (Base): ${baseInfo.timeStr} ${baseInfo.tzAbbr} (${baseInfo.dateStr})\n`;
 
             activeCityIds.forEach(id => {
                 const c = ALL_CITIES.find(item => item.id === id);
                 if (!c) return;
                 const info = getTimeInfo(refDate, c.tz);
-                const statusIcon = info.status.isWork ? '🟢' : (info.status.label === 'Noche' ? '🌙' : '🟡');
+                const statusIcon = info.status.isWork ? '🟢' : (info.status.label === 'Night' ? '🌙' : '🟡');
                 text += `${statusIcon} ${c.city}: ${info.timeStr} ${info.tzAbbr} (${info.diffLabel})\n`;
             });
 
-            // Fallback compatible con iFrame
             const textarea = document.createElement('textarea');
             textarea.value = text;
             document.body.appendChild(textarea);
@@ -746,7 +963,248 @@
             document.execCommand('copy');
             document.body.removeChild(textarea);
 
-            showToast('Resumen copiado listo para WhatsApp o correo');
+            showToast('Summary copied for WhatsApp or email');
+        }
+
+        // ==========================================
+        // 3. OUTLOOK NEW 365 EMAIL TEMPLATES (FISERV UX)
+        // ==========================================
+        function selectTemplate(key) {
+            currentTemplateKey = key;
+            loadTemplate(key);
+        }
+
+        function loadTemplate(key) {
+            const tpl = EMAIL_TEMPLATES[key];
+            if (!tpl) return;
+
+            document.getElementById('tpl-subject').value = tpl.subject;
+            document.getElementById('tpl-project-code').value = tpl.projectCode;
+            document.getElementById('tpl-client-name').value = tpl.clientName;
+            document.getElementById('tpl-body').value = tpl.body;
+
+            // Update tab button styles
+            ['short_exec', 'project_status', 'steering'].forEach(k => {
+                const btn = document.getElementById('tab-' + k);
+                if (!btn) return;
+                if (k === key) {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-fiserv-navy text-white shadow-sm transition-all';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 transition-all';
+                }
+            });
+
+            renderTemplatePreview();
+        }
+
+        function getFormattedTemplateData() {
+            const tplMeta = EMAIL_TEMPLATES[currentTemplateKey];
+            const subject = document.getElementById('tpl-subject').value.trim();
+            const projectCode = document.getElementById('tpl-project-code').value.trim() || 'PR26002810';
+            const clientName = document.getElementById('tpl-client-name').value.trim() || 'Banco General';
+            const bodyText = document.getElementById('tpl-body').value;
+            const bannerTitle = tplMeta ? tplMeta.bannerTitle : 'Project Alignment Meeting';
+
+            return { subject, projectCode, clientName, bodyText, bannerTitle };
+        }
+
+        function buildFiservEmailHtml(includeWrapper = true) {
+            const { subject, projectCode, clientName, bodyText, bannerTitle } = getFormattedTemplateData();
+
+            // Convert plain text paragraphs and bullets into clean inline-styled HTML for Outlook
+            const lines = bodyText.split('\n');
+            let bodyHtml = '';
+            let inList = false;
+
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                if (!trimmed) {
+                    if (inList) {
+                        bodyHtml += '</ul>';
+                        inList = false;
+                    }
+                    bodyHtml += '<div style="height:10px;line-height:10px;">&nbsp;</div>';
+                    return;
+                }
+
+                if (trimmed.startsWith('•') || trimmed.startsWith('-')) {
+                    if (!inList) {
+                        bodyHtml += '<ul style="margin:8px 0 12px 0;padding-left:22px;color:#1E293B;font-size:14px;line-height:1.65;">';
+                        inList = true;
+                    }
+                    const itemText = trimmed.replace(/^[•\-]\s*/, '');
+                    bodyHtml += `<li style="margin-bottom:6px;">${escapeHtml(itemText)}</li>`;
+                } else {
+                    if (inList) {
+                        bodyHtml += '</ul>';
+                        inList = false;
+                    }
+                    if (trimmed.startsWith('Agenda:')) {
+                        bodyHtml += `<div style="margin:16px 0 6px 0;font-size:13px;font-weight:700;color:#002B49;text-transform:uppercase;letter-spacing:0.04em;border-left:3px solid #FF6600;padding-left:8px;">${escapeHtml(trimmed)}</div>`;
+                    } else if (trimmed.startsWith('Expected Outcome:')) {
+                        bodyHtml += `
+                        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:18px 0;background-color:#F4F7FA;border-left:4px solid #00A3AD;border-radius:4px;">
+                            <tr>
+                                <td style="padding:12px 14px;font-size:13.5px;line-height:1.55;color:#002B49;">
+                                    <strong style="color:#002B49;">Expected Outcome:</strong> ${escapeHtml(trimmed.replace(/^Expected Outcome:\s*/i, ''))}
+                                </td>
+                            </tr>
+                        </table>`;
+                    } else {
+                        bodyHtml += `<p style="margin:0 0 12px 0;font-size:14px;line-height:1.65;color:#1E293B;">${escapeHtml(trimmed)}</p>`;
+                    }
+                }
+            });
+
+            if (inList) bodyHtml += '</ul>';
+
+            const innerHtml = `
+            <div style="font-family:'Segoe UI', Arial, Helvetica, sans-serif;max-width:680px;margin:0 auto;background-color:#FFFFFF;border:1px solid #DCE4EC;border-radius:8px;overflow:hidden;">
+                <!-- Fiserv UX Top Banner -->
+                <div style="background-color:#002B49;padding:0;">
+                    <div style="height:5px;background-color:#FF6600;line-height:5px;font-size:0;">&nbsp;</div>
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                        <tr>
+                            <td style="padding:18px 24px 14px 24px;">
+                                <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                                    <tr>
+                                        <td valign="middle">
+                                            <div style="font-size:20px;font-weight:800;letter-spacing:0.08em;color:#FFFFFF;line-height:1.1;">
+                                                FISERV <span style="color:#FF6600;">|</span> <span style="font-weight:400;font-size:15px;color:#D7E3EE;">Project Management Office</span>
+                                            </div>
+                                        </td>
+                                        <td valign="middle" align="right">
+                                            <span style="display:inline-block;background-color:#FF6600;color:#FFFFFF;font-size:11px;font-weight:700;padding:4px 10px;border-radius:4px;letter-spacing:0.05em;text-transform:uppercase;">
+                                                ${escapeHtml(projectCode)}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding:0 24px 18px 24px;">
+                                <div style="font-size:15px;font-weight:600;color:#FFFFFF;margin-bottom:4px;">
+                                    ${escapeHtml(bannerTitle)}
+                                </div>
+                                <div style="font-size:12.5px;color:#9FB8CC;">
+                                    Client / Engagement: <strong style="color:#00D2DF;">${escapeHtml(clientName)}</strong>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- Subject Bar -->
+                <div style="background-color:#F4F7FA;border-bottom:1px solid #DCE4EC;padding:12px 24px;">
+                    <span style="font-size:11px;font-weight:700;color:#002B49;text-transform:uppercase;letter-spacing:0.05em;">Meeting Subject:</span>
+                    <span style="font-size:13px;font-weight:600;color:#0F172A;margin-left:6px;">${escapeHtml(subject)}</span>
+                </div>
+
+                <!-- Body Content -->
+                <div style="padding:22px 24px 18px 24px;">
+                    ${bodyHtml}
+                </div>
+
+                <!-- Footer Banner -->
+                <div style="background-color:#F4F7FA;border-top:2px solid #002B49;padding:12px 24px;font-size:11px;color:#475569;">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                        <tr>
+                            <td>
+                                <strong style="color:#002B49;">Fiserv</strong> • Confidential &amp; Proprietary — Internal / Project Use
+                            </td>
+                            <td align="right" style="color:#00A3AD;font-weight:700;">
+                                ${escapeHtml(projectCode)} • ${escapeHtml(clientName)}
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>`;
+
+            if (!includeWrapper) return innerHtml;
+
+            return `<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>${escapeHtml(subject)}</title></head>
+<body style="margin:0;padding:16px;background-color:#EEF2F6;">
+${innerHtml}
+</body>
+</html>`;
+        }
+
+        function renderTemplatePreview() {
+            const container = document.getElementById('tpl-preview-container');
+            if (!container) return;
+            container.innerHTML = buildFiservEmailHtml(false);
+        }
+
+        // Copy Rich HTML so pasting into New Outlook 365 keeps the UX Banner & styling
+        async function copyOutlookRichHtml() {
+            const { subject } = getFormattedTemplateData();
+            const fullHtml = buildFiservEmailHtml(true);
+            const plainText = `Meeting Subject: ${subject}\n\n` + document.getElementById('tpl-body').value;
+
+            try {
+                if (navigator.clipboard && window.ClipboardItem) {
+                    const htmlBlob = new Blob([fullHtml], { type: 'text/html' });
+                    const textBlob = new Blob([plainText], { type: 'text/plain' });
+                    const item = new ClipboardItem({
+                        'text/html': htmlBlob,
+                        'text/plain': textBlob
+                    });
+                    await navigator.clipboard.write([item]);
+                    showToast('Fiserv UX Banner copied — paste directly into Outlook 365');
+                    return;
+                }
+            } catch (err) {
+                // Fallback below
+            }
+
+            // Fallback: select rendered preview node and copy rich HTML
+            const previewNode = document.getElementById('tpl-preview-container');
+            const range = document.createRange();
+            range.selectNodeContents(previewNode);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            try {
+                document.execCommand('copy');
+                showToast('Fiserv UX Banner copied — paste directly into Outlook 365');
+            } catch (e) {
+                showToast('Could not copy rich HTML; try Raw HTML');
+            }
+            sel.removeAllRanges();
+        }
+
+        function copyOutlookPlainText() {
+            const { subject } = getFormattedTemplateData();
+            const plainText = `Meeting Subject: ${subject}\n\n` + document.getElementById('tpl-body').value;
+            copyStringToClipboard(plainText);
+            showToast('Plain text template copied');
+        }
+
+        function copyOutlookRawHtml() {
+            const fullHtml = buildFiservEmailHtml(true);
+            copyStringToClipboard(fullHtml);
+            showToast('Raw HTML source copied');
+        }
+
+        function copyStringToClipboard(str) {
+            const textarea = document.createElement('textarea');
+            textarea.value = str;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
         }
 
         function showToast(msg) {
