@@ -231,13 +231,13 @@
                         <i data-lucide="plus-circle" class="w-4 h-4 text-royal-600 dark:text-royal-400"></i>
                         Add Timezone
                     </h3>
-                    <p class="text-xs text-slate-600 dark:text-slate-400 mb-4">Search any global city, IANA timezone, or any of the 52 US States &amp; territories to add it to the dashboard and planner.</p>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 mb-4">Search any global city, Latin America &amp; CAC country, or any of the 50 US States + D.C. shown on the map to add it to the dashboard and planner.</p>
                     
                     <div class="space-y-3">
                         <div class="relative">
                             <i data-lucide="search" class="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                             <select id="city-select" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-xl pl-10 pr-4 py-2.5 focus:outline-none focus:border-royal-500 focus:ring-1 focus:ring-royal-500 transition-all">
-                                <option value="">Select a global city or US state...</option>
+                                <option value="">Select a global city, LATAM/CAC country or US state...</option>
                             </select>
                         </div>
                         <button onclick="addSelectedCity()" class="w-full bg-slate-800 hover:bg-royal-600 dark:bg-slate-800 dark:hover:bg-royal-600 text-white text-sm font-medium py-2.5 rounded-xl border border-slate-700 hover:border-royal-500 transition-all flex items-center justify-center gap-2">
@@ -262,10 +262,15 @@
                         Meeting Planner &amp; Overlap
                     </h3>
                     <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                        Slide to simulate a time in CDMX and easily detect overlapping business hours (<span class="text-emerald-600 dark:text-emerald-400 font-medium">9:00 AM - 6:00 PM</span>).
+                        Select any date and slide to simulate a time in CDMX to detect overlapping business hours (<span class="text-emerald-600 dark:text-emerald-400 font-medium">9:00 AM - 6:00 PM</span>).
                     </p>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Date Picker -->
+                    <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5">
+                        <i data-lucide="calendar" class="w-4 h-4 text-royal-600 dark:text-royal-400"></i>
+                        <input type="date" id="planner-date" onchange="handleDateChange(this.value)" class="bg-transparent text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer" title="Select planner date" />
+                    </div>
                     <button id="btn-live-mode" onclick="resetToLive()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 transition-all flex items-center gap-1.5">
                         <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                         Back to real time
@@ -289,8 +294,8 @@
                 </div>
             </div>
 
-            <!-- Overlap Summary -->
-            <div id="overlap-summary" class="mb-4 text-xs flex flex-wrap items-center gap-2"></div>
+            <!-- Overlap Summary (with Selected Date display right below "At selected hour") -->
+            <div id="overlap-summary" class="mb-4 text-xs flex flex-col sm:flex-row sm:items-center gap-2"></div>
 
             <div class="overflow-x-auto pb-2">
                 <div id="timeline-container" class="min-w-[720px] space-y-2.5"></div>
@@ -416,7 +421,7 @@
     </footer>
 
     <script>
-        // Global cities + all 52 US States & Territories database with IANA timezones
+        // Global cities + Latin America & CAC countries (alphabetical) + US States from provided map (alphabetical)
         const ALL_CITIES = [
             // Global Business & IT Hubs
             { id: 'nyc', city: 'New York', country: 'USA', tz: 'America/New_York', tag: 'Finance / IT' },
@@ -436,7 +441,31 @@
             { id: 'sin', city: 'Singapore', country: 'Singapore', tz: 'Asia/Singapore', tag: 'APAC Hub' },
             { id: 'dub', city: 'Dubai', country: 'UAE', tz: 'Asia/Dubai', tag: 'Middle East' },
 
-            // All 50 US States + Washington D.C. + Puerto Rico (52 total)
+            // Latin America & CAC (Mexico downward) — Alphabetical by Country
+            { id: 'latam_ar', city: 'Argentina (Buenos Aires)', country: 'Argentina', tz: 'America/Argentina/Buenos_Aires', tag: 'LATAM / CAC' },
+            { id: 'latam_bz', city: 'Belize (Belmopan)', country: 'Belize', tz: 'America/Belize', tag: 'LATAM / CAC' },
+            { id: 'latam_bo', city: 'Bolivia (La Paz)', country: 'Bolivia', tz: 'America/La_Paz', tag: 'LATAM / CAC' },
+            { id: 'latam_br', city: 'Brazil (Brasília)', country: 'Brazil', tz: 'America/Sao_Paulo', tag: 'LATAM / CAC' },
+            { id: 'latam_cl', city: 'Chile (Santiago)', country: 'Chile', tz: 'America/Santiago', tag: 'LATAM / CAC' },
+            { id: 'latam_co', city: 'Colombia (Bogotá)', country: 'Colombia', tz: 'America/Bogota', tag: 'LATAM / CAC' },
+            { id: 'latam_cr', city: 'Costa Rica (San José)', country: 'Costa Rica', tz: 'America/Costa_Rica', tag: 'LATAM / CAC' },
+            { id: 'latam_cu', city: 'Cuba (Havana)', country: 'Cuba', tz: 'America/Havana', tag: 'LATAM / CAC' },
+            { id: 'latam_do', city: 'Dominican Republic (Santo Domingo)', country: 'Dominican Republic', tz: 'America/Santo_Domingo', tag: 'LATAM / CAC' },
+            { id: 'latam_ec', city: 'Ecuador (Quito)', country: 'Ecuador', tz: 'America/Guayaquil', tag: 'LATAM / CAC' },
+            { id: 'latam_sv', city: 'El Salvador (San Salvador)', country: 'El Salvador', tz: 'America/El_Salvador', tag: 'LATAM / CAC' },
+            { id: 'latam_gt', city: 'Guatemala (Guatemala City)', country: 'Guatemala', tz: 'America/Guatemala', tag: 'LATAM / CAC' },
+            { id: 'latam_ht', city: 'Haiti (Port-au-Prince)', country: 'Haiti', tz: 'America/Port-au-Prince', tag: 'LATAM / CAC' },
+            { id: 'latam_hn', city: 'Honduras (Tegucigalpa)', country: 'Honduras', tz: 'America/Tegucigalpa', tag: 'LATAM / CAC' },
+            { id: 'latam_mx', city: 'Mexico (Mexico City)', country: 'Mexico', tz: 'America/Mexico_City', tag: 'LATAM / CAC' },
+            { id: 'latam_ni', city: 'Nicaragua (Managua)', country: 'Nicaragua', tz: 'America/Managua', tag: 'LATAM / CAC' },
+            { id: 'latam_pa', city: 'Panama (Panama City)', country: 'Panama', tz: 'America/Panama', tag: 'LATAM / CAC' },
+            { id: 'latam_py', city: 'Paraguay (Asunción)', country: 'Paraguay', tz: 'America/Asuncion', tag: 'LATAM / CAC' },
+            { id: 'latam_pe', city: 'Peru (Lima)', country: 'Peru', tz: 'America/Lima', tag: 'LATAM / CAC' },
+            { id: 'latam_pr', city: 'Puerto Rico (San Juan)', country: 'Puerto Rico', tz: 'America/Puerto_Rico', tag: 'LATAM / CAC' },
+            { id: 'latam_uy', city: 'Uruguay (Montevideo)', country: 'Uruguay', tz: 'America/Montevideo', tag: 'LATAM / CAC' },
+            { id: 'latam_ve', city: 'Venezuela (Caracas)', country: 'Venezuela', tz: 'America/Caracas', tag: 'LATAM / CAC' },
+
+            // USA — 50 States + Washington D.C. (Alphabetical, based on map)
             { id: 'us_al', city: 'Alabama (Montgomery)', country: 'USA', tz: 'America/Chicago', tag: 'US State' },
             { id: 'us_ak', city: 'Alaska (Juneau)', country: 'USA', tz: 'America/Juneau', tag: 'US State' },
             { id: 'us_az', city: 'Arizona (Phoenix)', country: 'USA', tz: 'America/Phoenix', tag: 'US State' },
@@ -487,8 +516,7 @@
             { id: 'us_wv', city: 'West Virginia (Charleston)', country: 'USA', tz: 'America/New_York', tag: 'US State' },
             { id: 'us_wi', city: 'Wisconsin (Madison)', country: 'USA', tz: 'America/Chicago', tag: 'US State' },
             { id: 'us_wy', city: 'Wyoming (Cheyenne)', country: 'USA', tz: 'America/Denver', tag: 'US State' },
-            { id: 'us_dc', city: 'District of Columbia (Washington D.C.)', country: 'USA', tz: 'America/New_York', tag: 'US Territory' },
-            { id: 'us_pr', city: 'Puerto Rico (San Juan)', country: 'USA', tz: 'America/Puerto_Rico', tag: 'US Territory' }
+            { id: 'us_dc', city: 'Washington D.C. (District of Columbia)', country: 'USA', tz: 'America/New_York', tag: 'US State' }
         ];
 
         const DEFAULT_IDS = ['nyc', 'lon', 'mad', 'tok', 'sao', 'lax', 'bue', 'syd', 'blr', 'ber'];
@@ -522,7 +550,24 @@
             'America/Santiago': { std: 'CLT', dst: 'CLST', stdOffset: -240 },
             'America/Toronto': { std: 'EST', dst: 'EDT', stdOffset: -300 },
             'Asia/Singapore': { std: 'SGT', stdOffset: 480 },
-            'Asia/Dubai': { std: 'GST', stdOffset: 240 }
+            'Asia/Dubai': { std: 'GST', stdOffset: 240 },
+            // LATAM / CAC
+            'America/Belize': { std: 'CST', stdOffset: -360 },
+            'America/La_Paz': { std: 'BOT', stdOffset: -240 },
+            'America/Costa_Rica': { std: 'CST', stdOffset: -360 },
+            'America/Havana': { std: 'CST', dst: 'CDT', stdOffset: -300 },
+            'America/Santo_Domingo': { std: 'AST', stdOffset: -240 },
+            'America/Guayaquil': { std: 'ECT', stdOffset: -300 },
+            'America/El_Salvador': { std: 'CST', stdOffset: -360 },
+            'America/Guatemala': { std: 'CST', stdOffset: -360 },
+            'America/Port-au-Prince': { std: 'EST', dst: 'EDT', stdOffset: -300 },
+            'America/Tegucigalpa': { std: 'CST', stdOffset: -360 },
+            'America/Managua': { std: 'CST', stdOffset: -360 },
+            'America/Panama': { std: 'EST', stdOffset: -300 },
+            'America/Asuncion': { std: 'PYT', dst: 'PYST', stdOffset: -240 },
+            'America/Lima': { std: 'PET', stdOffset: -300 },
+            'America/Montevideo': { std: 'UYT', stdOffset: -180 },
+            'America/Caracas': { std: 'VET', stdOffset: -240 }
         };
 
         // Application State
@@ -530,6 +575,7 @@
         let use12Hour = false;
         let isLiveMode = true;
         let simulatedMinutesFromMidnight = 0;
+        let selectedDateStr = ''; // YYYY-MM-DD from date picker
 
         // Email Templates Data (Outlook New 365 - Fiserv UX)
         const EMAIL_TEMPLATES = {
@@ -607,6 +653,7 @@ Project Manager | Fiserv`
         window.addEventListener('DOMContentLoaded', () => {
             initTheme();
             populateCitySelect();
+            initDatePicker();
             syncSliderToCurrentCDMX();
             updateDashboard();
             loadTemplate('short_exec');
@@ -663,17 +710,56 @@ Project Manager | Fiserv`
         }
 
         // ==========================================
-        // 2. CITY SELECTOR & DASHBOARD CLOCKS
+        // 2. DATE PICKER INIT & CHANGE
+        // ==========================================
+        function initDatePicker() {
+            const now = new Date();
+            const parts = new Intl.DateTimeFormat('en-CA', {
+                timeZone: BASE_TZ,
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).formatToParts(now);
+            const y = parts.find(p => p.type === 'year').value;
+            const m = parts.find(p => p.type === 'month').value;
+            const d = parts.find(p => p.type === 'day').value;
+            selectedDateStr = `${y}-${m}-${d}`;
+            document.getElementById('planner-date').value = selectedDateStr;
+        }
+
+        function handleDateChange(val) {
+            if (!val) return;
+            selectedDateStr = val;
+            isLiveMode = false;
+            updateDashboard();
+            showToast(`Date set to ${formatSelectedDateReadable()}`);
+        }
+
+        function formatSelectedDateReadable() {
+            if (!selectedDateStr) return '';
+            const [y, m, d] = selectedDateStr.split('-').map(Number);
+            const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+            return new Intl.DateTimeFormat('en-US', {
+                timeZone: BASE_TZ,
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            }).format(dt);
+        }
+
+        // ==========================================
+        // 3. CITY SELECTOR & DASHBOARD CLOCKS
         // ==========================================
         function populateCitySelect() {
             const select = document.getElementById('city-select');
-            select.innerHTML = '<option value="">Select a global city or US state...</option>';
+            select.innerHTML = '<option value="">Select a global city, LATAM/CAC country or US state...</option>';
 
             // Group 1: Global Cities
             const globalGroup = document.createElement('optgroup');
             globalGroup.label = 'Global Cities';
             ALL_CITIES.forEach(item => {
-                if (item.tag !== 'US State' && item.tag !== 'US Territory' && !activeCityIds.includes(item.id)) {
+                if (item.tag !== 'US State' && item.tag !== 'LATAM / CAC' && !activeCityIds.includes(item.id)) {
                     const option = document.createElement('option');
                     option.value = item.id;
                     option.textContent = `${item.city}, ${item.country} (${item.tz})`;
@@ -682,11 +768,24 @@ Project Manager | Fiserv`
             });
             if (globalGroup.children.length > 0) select.appendChild(globalGroup);
 
-            // Group 2: All 52 US States & Territories
-            const usGroup = document.createElement('optgroup');
-            usGroup.label = 'USA — 52 States & Territories';
+            // Group 2: Latin America & CAC
+            const latamGroup = document.createElement('optgroup');
+            latamGroup.label = 'Latin America & CAC Countries (Alphabetical)';
             ALL_CITIES.forEach(item => {
-                if ((item.tag === 'US State' || item.tag === 'US Territory') && !activeCityIds.includes(item.id)) {
+                if (item.tag === 'LATAM / CAC' && !activeCityIds.includes(item.id)) {
+                    const option = document.createElement('option');
+                    option.value = item.id;
+                    option.textContent = `${item.city}, ${item.country} (${item.tz})`;
+                    latamGroup.appendChild(option);
+                }
+            });
+            if (latamGroup.children.length > 0) select.appendChild(latamGroup);
+
+            // Group 3: All 50 US States + D.C.
+            const usGroup = document.createElement('optgroup');
+            usGroup.label = 'USA — 50 States + Washington D.C. (Alphabetical)';
+            ALL_CITIES.forEach(item => {
+                if (item.tag === 'US State' && !activeCityIds.includes(item.id)) {
                     const option = document.createElement('option');
                     option.value = item.id;
                     option.textContent = `${item.city}, ${item.country} (${item.tz})`;
@@ -737,25 +836,21 @@ Project Manager | Fiserv`
             updateDashboard();
         }
 
+        // Returns a Date object representing either live now OR the simulated date/time in CDMX
         function getReferenceDate() {
             const now = new Date();
             if (isLiveMode) return now;
 
-            const parts = new Intl.DateTimeFormat('en-CA', {
-                timeZone: BASE_TZ,
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit'
-            }).formatToParts(now);
-
-            const y = parts.find(p => p.type === 'year').value;
-            const m = parts.find(p => p.type === 'month').value;
-            const d = parts.find(p => p.type === 'day').value;
+            const datePart = selectedDateStr;
+            if (!datePart) {
+                return now;
+            }
 
             const hh = String(Math.floor(simulatedMinutesFromMidnight / 60)).padStart(2, '0');
             const mm = String(simulatedMinutesFromMidnight % 60).padStart(2, '0');
 
-            return new Date(`${y}-${m}-${d}T${hh}:${mm}:00-06:00`);
+            // Mexico City is UTC-6 year-round
+            return new Date(`${datePart}T${hh}:${mm}:00-06:00`);
         }
 
         function syncSliderToCurrentCDMX() {
@@ -783,6 +878,7 @@ Project Manager | Fiserv`
 
         function resetToLive() {
             isLiveMode = true;
+            initDatePicker();
             syncSliderToCurrentCDMX();
             updateDashboard();
             showToast('Synchronized with current time');
@@ -977,11 +1073,19 @@ Project Manager | Fiserv`
         function renderTimeline(refDate, workOverlapCount) {
             const summaryEl = document.getElementById('overlap-summary');
             const total = activeCityIds.length;
+            const readableDate = formatSelectedDateReadable();
+
             summaryEl.innerHTML = `
-                <span class="text-slate-600 dark:text-slate-400">At selected hour:</span>
-                <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 font-semibold">
-                    ${workOverlapCount} of ${total} cities in business hours
-                </span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-slate-600 dark:text-slate-400">At selected hour:</span>
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 font-semibold">
+                        ${workOverlapCount} of ${total} cities in business hours
+                    </span>
+                </div>
+                <div class="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-medium">
+                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-royal-600 dark:text-royal-400"></i>
+                    <span>Selected date: <strong>${readableDate}</strong></span>
+                </div>
             `;
 
             const container = document.getElementById('timeline-container');
@@ -1046,14 +1150,14 @@ Project Manager | Fiserv`
         function copySummary() {
             const refDate = getReferenceDate();
             const baseInfo = getTimeInfo(refDate, BASE_TZ);
-            const modeLabel = isLiveMode ? 'Current' : 'Proposed';
+            const modeLabel = isLiveMode ? 'Current' : `Proposed (${formatSelectedDateReadable()})`;
 
             let plainText = `📅 Coordinated Time Summary (${modeLabel})\n`;
             plainText += `──────────────────────\n`;
             plainText += `🇲🇽 Mexico City (Mexico / Base): ${baseInfo.timeStr} ${baseInfo.tzAbbr} (${baseInfo.dateStr})\n`;
 
             let htmlText = `<div style="font-family:Segoe UI,Arial,sans-serif;font-size:13px;line-height:1.6;color:#1E293B;background-color:#FFFFFF;">`;
-            htmlText += `<p style="margin:0 0 8px 0;font-size:14px;"><b><font color="#002B49">📅 Coordinated Time Summary (${modeLabel})</font></b></p>`;
+            htmlText += `<p style="margin:0 0 8px 0;font-size:14px;"><b><font color="#002B49">📅 Coordinated Time Summary (${escapeHtml(modeLabel)})</font></b></p>`;
             htmlText += `<p style="margin:0 0 6px 0;">🇲🇽 <b><font color="#0F172A">Mexico City (Mexico / Base)</font></b> — <b><font color="#002B49">${escapeHtml(baseInfo.timeStr)}</font></b> <b><font color="#FF6600">${escapeHtml(baseInfo.tzAbbr)}</font></b> <span style="color:#475569;">(${escapeHtml(baseInfo.dateStr)} • ${escapeHtml(baseInfo.utcOffsetStr)})</span></p>`;
 
             activeCityIds.forEach(id => {
@@ -1074,7 +1178,7 @@ Project Manager | Fiserv`
         }
 
         // ==========================================
-        // 3. OUTLOOK NEW 365 EMAIL TEMPLATES (FISERV UX)
+        // 4. OUTLOOK NEW 365 EMAIL TEMPLATES (FISERV UX)
         // ==========================================
         function selectTemplate(key) {
             currentTemplateKey = key;
@@ -1114,8 +1218,6 @@ Project Manager | Fiserv`
             return { subject, projectCode, clientName, bodyText, bannerTitle };
         }
 
-        // Build Outlook New 365 Safe HTML:
-        // Header text is PURE WHITE (#FFFFFF) placed directly on TD + FONT tags (no spans)
         function buildFiservEmailHtml(includeWrapper = true) {
             const { subject, projectCode, clientName, bodyText, bannerTitle } = getFormattedTemplateData();
 
@@ -1181,15 +1283,10 @@ Project Manager | Fiserv`
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EEF2F6" style="background-color:#EEF2F6;margin:0;padding:16px 0;font-family:Segoe UI,Arial,Helvetica,sans-serif;">
   <tr>
     <td align="center" bgcolor="#EEF2F6" style="background-color:#EEF2F6;padding:0 12px;">
-      <!-- Main Email Container Table -->
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="max-width:680px;width:100%;background-color:#FFFFFF;border:1px solid #DCE4EC;">
-        
-        <!-- TOP ACCENT BAR (FISERV ORANGE) -->
         <tr>
           <td height="6" bgcolor="#FF6600" style="background-color:#FF6600;height:6px;line-height:6px;font-size:0;padding:0;">&nbsp;</td>
         </tr>
-
-        <!-- HEADER BANNER (FISERV NAVY - PURE WHITE TEXT ON TD + FONT FOR OUTLOOK NEW 365) -->
         <tr>
           <td bgcolor="#002B49" style="background-color:#002B49;color:#FFFFFF;padding:18px 24px 16px 24px;font-family:Segoe UI,Arial,sans-serif;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#002B49" style="background-color:#002B49;color:#FFFFFF;border-collapse:collapse;">
@@ -1222,23 +1319,17 @@ Project Manager | Fiserv`
             </table>
           </td>
         </tr>
-
-        <!-- SUBJECT BAR (FISERV LIGHT GRAY) -->
         <tr>
           <td bgcolor="#F4F7FA" style="background-color:#F4F7FA;color:#002B49;border-top:1px solid #DCE4EC;border-bottom:1px solid #DCE4EC;padding:12px 24px;font-family:Segoe UI,Arial,sans-serif;font-size:12.5px;">
             <font color="#002B49" face="Segoe UI, Arial, sans-serif" style="color:#002B49;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">Meeting Subject:</font>
             <font color="#0F172A" face="Segoe UI, Arial, sans-serif" style="color:#0F172A;font-size:13px;font-weight:600;">&nbsp;${escapeHtml(subject)}</font>
           </td>
         </tr>
-
-        <!-- BODY CONTENT (WHITE) -->
         <tr>
           <td bgcolor="#FFFFFF" style="background-color:#FFFFFF;color:#1E293B;padding:22px 24px 18px 24px;font-family:Segoe UI,Arial,sans-serif;">
             ${bodyRowsHtml}
           </td>
         </tr>
-
-        <!-- FOOTER BANNER (FISERV LIGHT + NAVY BORDER) -->
         <tr>
           <td bgcolor="#F4F7FA" style="background-color:#F4F7FA;color:#002B49;border-top:3px solid #002B49;padding:12px 24px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F4F7FA" style="background-color:#F4F7FA;color:#002B49;">
@@ -1254,7 +1345,6 @@ Project Manager | Fiserv`
             </table>
           </td>
         </tr>
-
       </table>
     </td>
   </tr>
@@ -1281,7 +1371,6 @@ ${innerHtml}
             container.innerHTML = buildFiservEmailHtml(false);
         }
 
-        // Generic helper to copy both Rich HTML and Plain Text cleanly to Outlook / browsers
         async function copyHtmlAndPlainToClipboard(htmlFragment, plainText, successMsg) {
             try {
                 if (navigator.clipboard && window.ClipboardItem) {
@@ -1323,10 +1412,8 @@ ${innerHtml}
             staging.innerHTML = '';
         }
 
-        // Copy Rich HTML for Outlook 365 UX Banner
         async function copyOutlookRichHtml() {
             const { subject } = getFormattedTemplateData();
-            const fullHtml = buildFiservEmailHtml(true);
             const fragmentHtml = buildFiservEmailHtml(false);
             const plainText = `Meeting Subject: ${subject}\n\n` + document.getElementById('tpl-body').value;
 
