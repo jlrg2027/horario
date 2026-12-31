@@ -351,9 +351,48 @@
                         </div>
                     </div>
 
+                    <!-- NEW: Auto Images Section for Project Status & Risks (Option A) -->
+                    <div id="images-config-panel" class="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                                <i data-lucide="image" class="w-3.5 h-3.5 text-fiserv-teal"></i>
+                                Auto-Embed Project Images (Table &amp; Gantt)
+                            </span>
+                            <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
+                                <input type="checkbox" id="chk-enable-images" checked onchange="renderTemplatePreview()" class="rounded border-slate-300 text-fiserv-orange focus:ring-fiserv-orange" />
+                                <span>Include</span>
+                            </label>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">1. Cost / Certification Table Image URL (or Upload)</label>
+                            <div class="flex gap-2">
+                                <input id="tpl-table-img-url" type="text" placeholder="https://.../tabla-certificacion.png" oninput="renderTemplatePreview()" class="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-fiserv-orange" />
+                                <label class="cursor-pointer bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 flex items-center gap-1 shrink-0">
+                                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                    <span>File</span>
+                                    <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'table')" />
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">2. Timeline / Gantt Image URL (or Upload)</label>
+                            <div class="flex gap-2">
+                                <input id="tpl-timeline-img-url" type="text" placeholder="https://.../timeline-gantt.png" oninput="renderTemplatePreview()" class="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-fiserv-orange" />
+                                <label class="cursor-pointer bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 flex items-center gap-1 shrink-0">
+                                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                    <span>File</span>
+                                    <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'timeline')" />
+                                </label>
+                            </div>
+                        </div>
+                        <p class="text-[10px] text-slate-500">Tip: Set default URLs in JS (`DEFAULT_TABLE_IMAGE_URL`, `DEFAULT_TIMELINE_IMAGE_URL`) to auto-load without pasting every time.</p>
+                    </div>
+
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Meeting Body (Editable Text)</label>
-                        <textarea id="tpl-body" rows="13" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-xs text-slate-900 dark:text-white font-mono leading-relaxed focus:outline-none focus:border-fiserv-orange"></textarea>
+                        <textarea id="tpl-body" rows="10" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl p-3 text-xs text-slate-900 dark:text-white font-mono leading-relaxed focus:outline-none focus:border-fiserv-orange"></textarea>
                     </div>
 
                     <!-- Action Buttons -->
@@ -372,7 +411,7 @@
                         </button>
                     </div>
                     <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                        <strong>Tip for Outlook New 365:</strong> Click <em>Copy UX Banner for Outlook 365</em>, open a new email in Outlook, and paste with <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded text-[10px]">Ctrl+V</kbd> (or <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded text-[10px]">Cmd+V</kbd>). Header text is set to pure white directly on table cells and font tags so New Outlook 365 pastes it cleanly.
+                        <strong>Tip for Outlook New 365:</strong> Click <em>Copy UX Banner for Outlook 365</em>, open a new email in Outlook, and paste with <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded text-[10px]">Ctrl+V</kbd> (or <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded text-[10px]">Cmd+V</kbd>).
                     </p>
                 </div>
 
@@ -421,6 +460,14 @@
     </footer>
 
     <script>
+        // ============================================================
+        // DEFAULT AUTO-EMBED IMAGE URLS (Option A)
+        // Replace these with your SharePoint / OneDrive / Azure Blob URLs
+        // so the "Project Status & Risks" template loads them automatically.
+        // ============================================================
+        const DEFAULT_TABLE_IMAGE_URL = '';    // e.g. 'https://yourdomain.sharepoint.com/.../tabla-costos.png'
+        const DEFAULT_TIMELINE_IMAGE_URL = ''; // e.g. 'https://yourdomain.sharepoint.com/.../timeline-gantt.png'
+
         // Global cities + Latin America & CAC countries (alphabetical) + US States from provided map (alphabetical)
         const ALL_CITIES = [
             // Global Business & IT Hubs
@@ -577,6 +624,10 @@
         let simulatedMinutesFromMidnight = 0;
         let selectedDateStr = ''; // YYYY-MM-DD from date picker
 
+        // State for auto-embedded images (Option A)
+        let uploadedTableImgDataUrl = '';
+        let uploadedTimelineImgDataUrl = '';
+
         // Email Templates Data (Outlook New 365 - Fiserv UX)
         const EMAIL_TEMPLATES = {
             short_exec: {
@@ -655,6 +706,7 @@ Project Manager | Fiserv`
             populateCitySelect();
             initDatePicker();
             syncSliderToCurrentCDMX();
+            initDefaultImageUrls();
             updateDashboard();
             loadTemplate('short_exec');
 
@@ -672,6 +724,35 @@ Project Manager | Fiserv`
                 }
             }, 1000);
         });
+
+        function initDefaultImageUrls() {
+            if (DEFAULT_TABLE_IMAGE_URL) {
+                document.getElementById('tpl-table-img-url').value = DEFAULT_TABLE_IMAGE_URL;
+            }
+            if (DEFAULT_TIMELINE_IMAGE_URL) {
+                document.getElementById('tpl-timeline-img-url').value = DEFAULT_TIMELINE_IMAGE_URL;
+            }
+        }
+
+        // Handle local image file upload -> Base64 Data URL
+        function handleImageUpload(event, type) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const dataUrl = e.target.result;
+                if (type === 'table') {
+                    uploadedTableImgDataUrl = dataUrl;
+                    document.getElementById('tpl-table-img-url').value = '[Local Uploaded Table Image]';
+                } else {
+                    uploadedTimelineImgDataUrl = dataUrl;
+                    document.getElementById('tpl-timeline-img-url').value = '[Local Uploaded Timeline Image]';
+                }
+                renderTemplatePreview();
+                showToast(`${type === 'table' ? 'Table' : 'Timeline'} image loaded locally`);
+            };
+            reader.readAsDataURL(file);
+        }
 
         // ==========================================
         // 1. DAY / NIGHT THEME TOGGLE
@@ -836,7 +917,6 @@ Project Manager | Fiserv`
             updateDashboard();
         }
 
-        // Returns a Date object representing either live now OR the simulated date/time in CDMX
         function getReferenceDate() {
             const now = new Date();
             if (isLiveMode) return now;
@@ -849,7 +929,6 @@ Project Manager | Fiserv`
             const hh = String(Math.floor(simulatedMinutesFromMidnight / 60)).padStart(2, '0');
             const mm = String(simulatedMinutesFromMidnight % 60).padStart(2, '0');
 
-            // Mexico City is UTC-6 year-round
             return new Date(`${datePart}T${hh}:${mm}:00-06:00`);
         }
 
@@ -1194,6 +1273,13 @@ Project Manager | Fiserv`
             document.getElementById('tpl-client-name').value = tpl.clientName;
             document.getElementById('tpl-body').value = tpl.body;
 
+            // Show image config panel prominently for project_status, keep available for all
+            const imgPanel = document.getElementById('images-config-panel');
+            if (key === 'project_status') {
+                imgPanel.classList.remove('opacity-60');
+                document.getElementById('chk-enable-images').checked = true;
+            }
+
             ['short_exec', 'project_status', 'steering'].forEach(k => {
                 const btn = document.getElementById('tab-' + k);
                 if (!btn) return;
@@ -1218,12 +1304,70 @@ Project Manager | Fiserv`
             return { subject, projectCode, clientName, bodyText, bannerTitle };
         }
 
+        // Builds the embedded images block for the Project Status & Risks template (Option A)
+        function buildAutoImagesBlockHtml() {
+            const includeImages = document.getElementById('chk-enable-images').checked;
+            if (!includeImages) return '';
+
+            const tableUrlInput = document.getElementById('tpl-table-img-url').value.trim();
+            const timelineUrlInput = document.getElementById('tpl-timeline-img-url').value.trim();
+
+            const tableSrc = uploadedTableImgDataUrl || (tableUrlInput.startsWith('http') ? tableUrlInput : '');
+            const timelineSrc = uploadedTimelineImgDataUrl || (timelineUrlInput.startsWith('http') ? timelineUrlInput : '');
+
+            if (!tableSrc && !timelineSrc) return '';
+
+            let html = `<div style="margin:18px 0 16px 0;background-color:#FFFFFF;">`;
+
+            if (tableSrc) {
+                html += `
+                <div style="margin-bottom:14px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;">
+                        <tr>
+                            <td bgcolor="#FFFFFF" style="padding:0 0 6px 0;font-family:Segoe UI,Arial,sans-serif;font-size:12px;font-weight:700;color:#002B49;text-transform:uppercase;letter-spacing:0.04em;">
+                                <font color="#002B49" face="Segoe UI, Arial, sans-serif"><b>Resource &amp; Cost Overview</b></font>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td bgcolor="#FFFFFF" style="padding:0;">
+                                <img src="${tableSrc}" alt="Project Cost & Certification Table" width="620" style="display:block;width:100%;max-width:620px;height:auto;border:1px solid #DCE4EC;border-radius:4px;" />
+                            </td>
+                        </tr>
+                    </table>
+                </div>`;
+            }
+
+            if (timelineSrc) {
+                html += `
+                <div style="margin-bottom:14px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;">
+                        <tr>
+                            <td bgcolor="#FFFFFF" style="padding:0 0 6px 0;font-family:Segoe UI,Arial,sans-serif;font-size:12px;font-weight:700;color:#002B49;text-transform:uppercase;letter-spacing:0.04em;">
+                                <font color="#002B49" face="Segoe UI, Arial, sans-serif"><b>Project Timeline &amp; Milestones</b></font>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td bgcolor="#FFFFFF" style="padding:0;">
+                                <img src="${timelineSrc}" alt="Project Timeline Gantt" width="620" style="display:block;width:100%;max-width:620px;height:auto;border:1px solid #DCE4EC;border-radius:4px;" />
+                            </td>
+                        </tr>
+                    </table>
+                </div>`;
+            }
+
+            html += `</div>`;
+            return html;
+        }
+
         function buildFiservEmailHtml(includeWrapper = true) {
             const { subject, projectCode, clientName, bodyText, bannerTitle } = getFormattedTemplateData();
 
             const lines = bodyText.split('\n');
             let bodyRowsHtml = '';
             let inList = false;
+            let imagesInserted = false;
+
+            const shouldInsertImages = (currentTemplateKey === 'project_status' || currentTemplateKey === 'short_exec' || currentTemplateKey === 'steering');
 
             lines.forEach(line => {
                 const trimmed = line.trim();
@@ -1272,12 +1416,26 @@ Project Manager | Fiserv`
                         const textColor = isName ? '#002B49' : '#1E293B';
                         bodyRowsHtml += `<p style="margin:2px 0;font-family:Segoe UI,Arial,sans-serif;font-size:14px;line-height:1.5;color:${textColor};background-color:#FFFFFF;"><font color="${textColor}" face="Segoe UI, Arial, sans-serif">${isName ? '<b>' + escapeHtml(trimmed) + '</b>' : escapeHtml(trimmed)}</font></p>`;
                     } else {
+                        // Insert auto images right after the first paragraph ("Dear Team," / intro)
                         bodyRowsHtml += `<p style="margin:0 0 12px 0;font-family:Segoe UI,Arial,sans-serif;font-size:14px;line-height:1.65;color:#1E293B;background-color:#FFFFFF;"><font color="#1E293B" face="Segoe UI, Arial, sans-serif">${escapeHtml(trimmed)}</font></p>`;
                     }
                 }
             });
 
             if (inList) bodyRowsHtml += '</ul>';
+
+            // If images are enabled and we are in project_status, inject them before Expected Outcome or before closing
+            let autoImagesHtml = buildAutoImagesBlockHtml();
+            if (autoImagesHtml) {
+                if (bodyRowsHtml.includes('Expected Outcome:')) {
+                    bodyRowsHtml = bodyRowsHtml.replace(
+                        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F4F7FA" style="background-color:#F4F7FA;margin:18px 0;border-left:4px solid #00A3AD;border-radius:4px;">',
+                        autoImagesHtml + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F4F7FA" style="background-color:#F4F7FA;margin:18px 0;border-left:4px solid #00A3AD;border-radius:4px;">'
+                    );
+                } else {
+                    bodyRowsHtml += autoImagesHtml;
+                }
+            }
 
             const innerHtml = `
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EEF2F6" style="background-color:#EEF2F6;margin:0;padding:16px 0;font-family:Segoe UI,Arial,Helvetica,sans-serif;">
