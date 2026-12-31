@@ -118,8 +118,8 @@
             left: -99999px;
             top: 0;
             width: 720px;
-            background-color: #FFFFFF !important;
-            color: #1E293B !important;
+            background-color: #FFFFFF;
+            color: #1E293B;
             pointer-events: none;
             z-index: -1;
         }
@@ -367,7 +367,7 @@
                         </button>
                     </div>
                     <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                        <strong>Tip for Outlook New 365:</strong> Click <em>Copy UX Banner for Outlook 365</em>, open a new email in Outlook, and paste with <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded text-[10px]">Ctrl+V</kbd> (or <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded text-[10px]">Cmd+V</kbd>). Header, body, and footer colors are embedded with table attributes and explicit font colors so Outlook preserves them even in Dark Mode.
+                        <strong>Tip for Outlook New 365:</strong> Click <em>Copy UX Banner for Outlook 365</em>, open a new email in Outlook, and paste with <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded text-[10px]">Ctrl+V</kbd> (or <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded text-[10px]">Cmd+V</kbd>). Header, body, and footer colors use clean inline styles and explicit font colors that New Outlook 365 preserves.
                     </p>
                 </div>
 
@@ -1016,7 +1016,7 @@ Project Manager | Fiserv`
             return { subject, projectCode, clientName, bodyText, bannerTitle };
         }
 
-        // Build Outlook-Safe Table-Based HTML with hardcoded bgcolor + inline !important + <font> colors
+        // Build Outlook-Safe Table-Based HTML using clean inline styles (no !important on header)
         function buildFiservEmailHtml(includeWrapper = true) {
             const { subject, projectCode, clientName, bodyText, bannerTitle } = getFormattedTemplateData();
 
@@ -1090,35 +1090,41 @@ Project Manager | Fiserv`
           <td height="6" bgcolor="#FF6600" style="background-color:#FF6600;height:6px;line-height:6px;font-size:0;padding:0;">&nbsp;</td>
         </tr>
 
-        <!-- HEADER BANNER (FISERV NAVY - ORIGINAL HEADER TEXT COLORS) -->
+        <!-- HEADER BANNER (FISERV NAVY - CLEAN INLINE COLORS FOR OUTLOOK NEW) -->
         <tr>
-          <td bgcolor="#002B49" style="background-color:#002B49 !important;padding:18px 24px 16px 24px;color:#FFFFFF !important;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#002B49" style="background-color:#002B49 !important;border-collapse:collapse;">
+          <td bgcolor="#002B49" style="background-color:#002B49;padding:18px 24px 16px 24px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#002B49" style="background-color:#002B49;border-collapse:collapse;">
               <tr>
-                <td valign="middle" bgcolor="#002B49" style="background-color:#002B49 !important;font-family:Segoe UI,Arial,sans-serif;font-size:20px;font-weight:800;letter-spacing:0.08em;line-height:1.2;color:#FFFFFF !important;">
-                  <span style="color:#FFFFFF;background-color:#002B49;"><font color="#FFFFFF"><b>FISERV</b></font></span>
-                  <span style="color:#FF6600;background-color:#002B49;font-weight:800;">&nbsp;<font color="#FF6600"><b>|</b></font>&nbsp;</span>
-                  <span style="font-weight:400;font-size:14px;color:#D7E3EE;background-color:#002B49;"><font color="#D7E3EE">Project Management Office</font></span>
+                <td valign="middle" bgcolor="#002B49" style="background-color:#002B49;padding:0 0 8px 0;">
+                  <p style="margin:0;font-family:Segoe UI,Arial,sans-serif;font-size:20px;line-height:1.2;color:#FFFFFF;background-color:#002B49;">
+                    <span style="font-weight:800;color:#FFFFFF;letter-spacing:0.08em;"><font color="#FFFFFF"><b>FISERV</b></font></span>
+                    <span style="font-weight:800;color:#FF6600;">&nbsp;<font color="#FF6600"><b>|</b></font>&nbsp;</span>
+                    <span style="font-weight:400;font-size:14px;color:#D7E3EE;"><font color="#D7E3EE">Project Management Office</font></span>
+                  </p>
                 </td>
-                <td valign="middle" align="right" bgcolor="#002B49" style="background-color:#002B49 !important;">
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" bgcolor="#FF6600" style="background-color:#FF6600 !important;border-radius:4px;">
+                <td valign="top" align="right" bgcolor="#002B49" style="background-color:#002B49;padding:0 0 8px 0;">
+                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" bgcolor="#FF6600" style="background-color:#FF6600;border-radius:4px;">
                     <tr>
-                      <td bgcolor="#FF6600" style="background-color:#FF6600 !important;padding:5px 10px;font-family:Segoe UI,Arial,sans-serif;font-size:11px;font-weight:700;color:#FFFFFF !important;letter-spacing:0.05em;text-transform:uppercase;">
-                        <span style="color:#FFFFFF;background-color:#FF6600;"><font color="#FFFFFF"><b>${escapeHtml(projectCode)}</b></font></span>
+                      <td bgcolor="#FF6600" style="background-color:#FF6600;padding:5px 10px;font-family:Segoe UI,Arial,sans-serif;font-size:11px;font-weight:700;color:#FFFFFF;letter-spacing:0.05em;text-transform:uppercase;">
+                        <font color="#FFFFFF"><b>${escapeHtml(projectCode)}</b></font>
                       </td>
                     </tr>
                   </table>
                 </td>
               </tr>
               <tr>
-                <td colspan="2" bgcolor="#002B49" style="background-color:#002B49 !important;padding-top:12px;font-family:Segoe UI,Arial,sans-serif;font-size:15px;font-weight:600;color:#FFFFFF !important;">
-                  <span style="color:#FFFFFF;background-color:#002B49;"><font color="#FFFFFF"><b>${escapeHtml(bannerTitle)}</b></font></span>
+                <td colspan="2" bgcolor="#002B49" style="background-color:#002B49;padding:4px 0 0 0;">
+                  <p style="margin:0;font-family:Segoe UI,Arial,sans-serif;font-size:15px;font-weight:600;line-height:1.3;color:#FFFFFF;background-color:#002B49;">
+                    <font color="#FFFFFF"><b>${escapeHtml(bannerTitle)}</b></font>
+                  </p>
                 </td>
               </tr>
               <tr>
-                <td colspan="2" bgcolor="#002B49" style="background-color:#002B49 !important;padding-top:4px;font-family:Segoe UI,Arial,sans-serif;font-size:12.5px;color:#9FB8CC !important;">
-                  <span style="color:#9FB8CC;background-color:#002B49;"><font color="#9FB8CC">Client / Engagement:</font></span>
-                  <strong style="color:#00D2DF;background-color:#002B49;"><font color="#00D2DF"><b>&nbsp;${escapeHtml(clientName)}</b></font></strong>
+                <td colspan="2" bgcolor="#002B49" style="background-color:#002B49;padding:4px 0 0 0;">
+                  <p style="margin:0;font-family:Segoe UI,Arial,sans-serif;font-size:12.5px;line-height:1.4;color:#9FB8CC;background-color:#002B49;">
+                    <span style="color:#9FB8CC;"><font color="#9FB8CC">Client / Engagement:</font></span>
+                    <span style="color:#00D2DF;font-weight:700;"><font color="#00D2DF"><b>&nbsp;${escapeHtml(clientName)}</b></font></span>
+                  </p>
                 </td>
               </tr>
             </table>
@@ -1168,12 +1174,7 @@ Project Manager | Fiserv`
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<meta name="color-scheme" content="light only">
-<meta name="supported-color-schemes" content="light only">
 <title>${escapeHtml(subject)}</title>
-<style>
-  :root { color-scheme: light only; supported-color-schemes: light only; }
-</style>
 </head>
 <body bgcolor="#EEF2F6" style="margin:0;padding:0;background-color:#EEF2F6;color:#1E293B;">
 ${innerHtml}
