@@ -128,7 +128,7 @@
 <body class="min-h-screen flex flex-col selection:bg-royal-600 selection:text-white">
 
     <!-- Hidden Light-Only Staging Container for Clipboard Copy -->
-    <div id="outlook-copy-staging" aria-hidden="true"></div>
+    <div id="outlook-copy-staging" contenteditable="true" aria-hidden="true"></div>
 
     <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
@@ -367,7 +367,7 @@
                         </button>
                     </div>
                     <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                        <strong>Tip for Outlook New 365:</strong> Click <em>Copy UX Banner for Outlook 365</em>, open a new email in Outlook, and paste with <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded text-[10px]">Ctrl+V</kbd> (or <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded text-[10px]">Cmd+V</kbd>). All header, body, and footer colors are embedded with table attributes so Outlook preserves them even if your dashboard is in Dark Mode.
+                        <strong>Tip for Outlook New 365:</strong> Click <em>Copy UX Banner for Outlook 365</em>, open a new email in Outlook, and paste with <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded text-[10px]">Ctrl+V</kbd> (or <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 rounded text-[10px]">Cmd+V</kbd>). Header, body, and footer colors are embedded with table attributes and explicit font colors so Outlook preserves them even in Dark Mode.
                     </p>
                 </div>
 
@@ -1016,7 +1016,7 @@ Project Manager | Fiserv`
             return { subject, projectCode, clientName, bodyText, bannerTitle };
         }
 
-        // Build Outlook-Safe Table-Based HTML with hardcoded bgcolor + inline !important colors
+        // Build Outlook-Safe Table-Based HTML with hardcoded bgcolor + inline !important + <font> colors
         function buildFiservEmailHtml(includeWrapper = true) {
             const { subject, projectCode, clientName, bodyText, bannerTitle } = getFormattedTemplateData();
 
@@ -1041,7 +1041,7 @@ Project Manager | Fiserv`
                         inList = true;
                     }
                     const itemText = trimmed.replace(/^[•\-]\s*/, '');
-                    bodyRowsHtml += `<li style="margin-bottom:6px;color:#1E293B;background-color:#FFFFFF;">${escapeHtml(itemText)}</li>`;
+                    bodyRowsHtml += `<li style="margin-bottom:6px;color:#1E293B;background-color:#FFFFFF;"><font color="#1E293B">${escapeHtml(itemText)}</font></li>`;
                 } else {
                     if (inList) {
                         bodyRowsHtml += '</ul>';
@@ -1052,7 +1052,7 @@ Project Manager | Fiserv`
                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background-color:#FFFFFF;margin:16px 0 8px 0;">
                             <tr>
                                 <td bgcolor="#FFFFFF" style="background-color:#FFFFFF;border-left:4px solid #FF6600;padding:2px 0 2px 10px;font-family:Segoe UI,Arial,sans-serif;font-size:13px;font-weight:700;color:#002B49;text-transform:uppercase;letter-spacing:0.05em;">
-                                    ${escapeHtml(trimmed)}
+                                    <font color="#002B49"><b>${escapeHtml(trimmed)}</b></font>
                                 </td>
                             </tr>
                         </table>`;
@@ -1061,16 +1061,17 @@ Project Manager | Fiserv`
                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F4F7FA" style="background-color:#F4F7FA;margin:18px 0;border-left:4px solid #00A3AD;border-radius:4px;">
                             <tr>
                                 <td bgcolor="#F4F7FA" style="background-color:#F4F7FA;padding:12px 14px;font-family:Segoe UI,Arial,sans-serif;font-size:13.5px;line-height:1.55;color:#002B49;">
-                                    <strong style="color:#002B49;background-color:#F4F7FA;">Expected Outcome:</strong> <span style="color:#1E293B;background-color:#F4F7FA;">${escapeHtml(trimmed.replace(/^Expected Outcome:\s*/i, ''))}</span>
+                                    <strong style="color:#002B49;background-color:#F4F7FA;"><font color="#002B49"><b>Expected Outcome:</b></font></strong>
+                                    <span style="color:#1E293B;background-color:#F4F7FA;"><font color="#1E293B">${escapeHtml(trimmed.replace(/^Expected Outcome:\s*/i, ''))}</font></span>
                                 </td>
                             </tr>
                         </table>`;
                     } else if (/^(Best regards,|Jose Luis Rodriguez|Project Manager)/i.test(trimmed)) {
                         const isName = /^Jose Luis Rodriguez/i.test(trimmed);
-                        const isRole = /^Project Manager/i.test(trimmed);
-                        bodyRowsHtml += `<p style="margin:2px 0;font-family:Segoe UI,Arial,sans-serif;font-size:14px;line-height:1.5;color:${isName ? '#002B49' : '#1E293B'};font-weight:${isName ? '700' : '400'};background-color:#FFFFFF;">${escapeHtml(trimmed)}</p>`;
+                        const textColor = isName ? '#002B49' : '#1E293B';
+                        bodyRowsHtml += `<p style="margin:2px 0;font-family:Segoe UI,Arial,sans-serif;font-size:14px;line-height:1.5;color:${textColor};font-weight:${isName ? '700' : '400'};background-color:#FFFFFF;"><font color="${textColor}">${isName ? '<b>' + escapeHtml(trimmed) + '</b>' : escapeHtml(trimmed)}</font></p>`;
                     } else {
-                        bodyRowsHtml += `<p style="margin:0 0 12px 0;font-family:Segoe UI,Arial,sans-serif;font-size:14px;line-height:1.65;color:#1E293B;background-color:#FFFFFF;">${escapeHtml(trimmed)}</p>`;
+                        bodyRowsHtml += `<p style="margin:0 0 12px 0;font-family:Segoe UI,Arial,sans-serif;font-size:14px;line-height:1.65;color:#1E293B;background-color:#FFFFFF;"><font color="#1E293B">${escapeHtml(trimmed)}</font></p>`;
                     }
                 }
             });
@@ -1082,41 +1083,42 @@ Project Manager | Fiserv`
   <tr>
     <td align="center" bgcolor="#EEF2F6" style="background-color:#EEF2F6;padding:0 12px;">
       <!-- Main Email Container Table -->
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="max-width:680px;width:100%;background-color:#FFFFFF;border:1px solid #DCE4EC;border-radius:8px;overflow:hidden;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="max-width:680px;width:100%;background-color:#FFFFFF;border:1px solid #DCE4EC;">
         
         <!-- TOP ACCENT BAR (FISERV ORANGE) -->
         <tr>
           <td height="6" bgcolor="#FF6600" style="background-color:#FF6600;height:6px;line-height:6px;font-size:0;padding:0;">&nbsp;</td>
         </tr>
 
-        <!-- HEADER BANNER (FISERV NAVY) -->
+        <!-- HEADER BANNER (FISERV NAVY - ORIGINAL HEADER TEXT COLORS) -->
         <tr>
-          <td bgcolor="#002B49" style="background-color:#002B49;padding:18px 24px 16px 24px;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#002B49" style="background-color:#002B49;">
+          <td bgcolor="#002B49" style="background-color:#002B49 !important;padding:18px 24px 16px 24px;color:#FFFFFF !important;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#002B49" style="background-color:#002B49 !important;border-collapse:collapse;">
               <tr>
-                <td valign="middle" bgcolor="#002B49" style="background-color:#002B49;font-family:Segoe UI,Arial,sans-serif;font-size:20px;font-weight:800;letter-spacing:0.08em;color:#FFFFFF;line-height:1.2;">
-                  <span style="color:#FFFFFF;background-color:#002B49;">FISERV</span>
-                  <span style="color:#FF6600;background-color:#002B49;font-weight:800;">&nbsp;|&nbsp;</span>
-                  <span style="font-weight:400;font-size:14px;color:#D7E3EE;background-color:#002B49;">Project Management Office</span>
+                <td valign="middle" bgcolor="#002B49" style="background-color:#002B49 !important;font-family:Segoe UI,Arial,sans-serif;font-size:20px;font-weight:800;letter-spacing:0.08em;line-height:1.2;color:#FFFFFF !important;">
+                  <span style="color:#FFFFFF;background-color:#002B49;"><font color="#FFFFFF"><b>FISERV</b></font></span>
+                  <span style="color:#FF6600;background-color:#002B49;font-weight:800;">&nbsp;<font color="#FF6600"><b>|</b></font>&nbsp;</span>
+                  <span style="font-weight:400;font-size:14px;color:#D7E3EE;background-color:#002B49;"><font color="#D7E3EE">Project Management Office</font></span>
                 </td>
-                <td valign="middle" align="right" bgcolor="#002B49" style="background-color:#002B49;">
-                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" bgcolor="#FF6600" style="background-color:#FF6600;border-radius:4px;">
+                <td valign="middle" align="right" bgcolor="#002B49" style="background-color:#002B49 !important;">
+                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" bgcolor="#FF6600" style="background-color:#FF6600 !important;border-radius:4px;">
                     <tr>
-                      <td bgcolor="#FF6600" style="background-color:#FF6600;padding:5px 10px;font-family:Segoe UI,Arial,sans-serif;font-size:11px;font-weight:700;color:#FFFFFF;letter-spacing:0.05em;text-transform:uppercase;">
-                        ${escapeHtml(projectCode)}
+                      <td bgcolor="#FF6600" style="background-color:#FF6600 !important;padding:5px 10px;font-family:Segoe UI,Arial,sans-serif;font-size:11px;font-weight:700;color:#FFFFFF !important;letter-spacing:0.05em;text-transform:uppercase;">
+                        <span style="color:#FFFFFF;background-color:#FF6600;"><font color="#FFFFFF"><b>${escapeHtml(projectCode)}</b></font></span>
                       </td>
                     </tr>
                   </table>
                 </td>
               </tr>
               <tr>
-                <td colspan="2" bgcolor="#002B49" style="background-color:#002B49;padding-top:12px;font-family:Segoe UI,Arial,sans-serif;font-size:15px;font-weight:600;color:#FFFFFF;">
-                  ${escapeHtml(bannerTitle)}
+                <td colspan="2" bgcolor="#002B49" style="background-color:#002B49 !important;padding-top:12px;font-family:Segoe UI,Arial,sans-serif;font-size:15px;font-weight:600;color:#FFFFFF !important;">
+                  <span style="color:#FFFFFF;background-color:#002B49;"><font color="#FFFFFF"><b>${escapeHtml(bannerTitle)}</b></font></span>
                 </td>
               </tr>
               <tr>
-                <td colspan="2" bgcolor="#002B49" style="background-color:#002B49;padding-top:4px;font-family:Segoe UI,Arial,sans-serif;font-size:12.5px;color:#9FB8CC;">
-                  Client / Engagement: <strong style="color:#00D2DF;background-color:#002B49;">${escapeHtml(clientName)}</strong>
+                <td colspan="2" bgcolor="#002B49" style="background-color:#002B49 !important;padding-top:4px;font-family:Segoe UI,Arial,sans-serif;font-size:12.5px;color:#9FB8CC !important;">
+                  <span style="color:#9FB8CC;background-color:#002B49;"><font color="#9FB8CC">Client / Engagement:</font></span>
+                  <strong style="color:#00D2DF;background-color:#002B49;"><font color="#00D2DF"><b>&nbsp;${escapeHtml(clientName)}</b></font></strong>
                 </td>
               </tr>
             </table>
@@ -1126,8 +1128,8 @@ Project Manager | Fiserv`
         <!-- SUBJECT BAR (FISERV LIGHT GRAY) -->
         <tr>
           <td bgcolor="#F4F7FA" style="background-color:#F4F7FA;border-top:1px solid #DCE4EC;border-bottom:1px solid #DCE4EC;padding:12px 24px;font-family:Segoe UI,Arial,sans-serif;font-size:12.5px;color:#002B49;">
-            <span style="font-size:11px;font-weight:700;color:#002B49;text-transform:uppercase;letter-spacing:0.05em;background-color:#F4F7FA;">Meeting Subject:</span>
-            <span style="font-size:13px;font-weight:600;color:#0F172A;background-color:#F4F7FA;">&nbsp;${escapeHtml(subject)}</span>
+            <span style="font-size:11px;font-weight:700;color:#002B49;text-transform:uppercase;letter-spacing:0.05em;background-color:#F4F7FA;"><font color="#002B49">Meeting Subject:</font></span>
+            <span style="font-size:13px;font-weight:600;color:#0F172A;background-color:#F4F7FA;"><font color="#0F172A">&nbsp;${escapeHtml(subject)}</font></span>
           </td>
         </tr>
 
@@ -1144,11 +1146,11 @@ Project Manager | Fiserv`
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F4F7FA" style="background-color:#F4F7FA;">
               <tr>
                 <td bgcolor="#F4F7FA" style="background-color:#F4F7FA;font-family:Segoe UI,Arial,sans-serif;font-size:11px;color:#475569;">
-                  <strong style="color:#002B49;background-color:#F4F7FA;">Fiserv</strong>
-                  <span style="color:#475569;background-color:#F4F7FA;"> • Confidential &amp; Proprietary — Internal / Project Use</span>
+                  <strong style="color:#002B49;background-color:#F4F7FA;"><font color="#002B49"><b>Fiserv</b></font></strong>
+                  <span style="color:#475569;background-color:#F4F7FA;"><font color="#475569"> • Confidential &amp; Proprietary — Internal / Project Use</font></span>
                 </td>
                 <td align="right" bgcolor="#F4F7FA" style="background-color:#F4F7FA;font-family:Segoe UI,Arial,sans-serif;font-size:11px;font-weight:700;color:#00A3AD;">
-                  ${escapeHtml(projectCode)} • ${escapeHtml(clientName)}
+                  <span style="color:#00A3AD;background-color:#F4F7FA;"><font color="#00A3AD"><b>${escapeHtml(projectCode)} • ${escapeHtml(clientName)}</b></font></span>
                 </td>
               </tr>
             </table>
@@ -1182,7 +1184,6 @@ ${innerHtml}
         function renderTemplatePreview() {
             const container = document.getElementById('tpl-preview-container');
             if (!container) return;
-            // Force light background and text inside preview container regardless of dark mode
             container.style.backgroundColor = '#EEF2F6';
             container.innerHTML = buildFiservEmailHtml(false);
         }
@@ -1191,6 +1192,7 @@ ${innerHtml}
         async function copyOutlookRichHtml() {
             const { subject } = getFormattedTemplateData();
             const fullHtml = buildFiservEmailHtml(true);
+            const fragmentHtml = buildFiservEmailHtml(false);
             const plainText = `Meeting Subject: ${subject}\n\n` + document.getElementById('tpl-body').value;
 
             // Method 1: Modern Async Clipboard API with explicit text/html + text/plain
@@ -1212,7 +1214,7 @@ ${innerHtml}
 
             // Method 2: Render inside isolated Light-Mode staging container and execute copy
             const staging = document.getElementById('outlook-copy-staging');
-            staging.innerHTML = fullHtml;
+            staging.innerHTML = fragmentHtml;
             const range = document.createRange();
             range.selectNodeContents(staging);
             const sel = window.getSelection();
